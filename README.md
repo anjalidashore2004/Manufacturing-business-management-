@@ -1,16 +1,41 @@
-# osswal
+# Osswal – Manufacturing Business Management System
 
-Osswal Task and Team Management App
+A Flutter-based manufacturing business management application.
+
+## Features
+
+- Firebase Authentication
+- Admin and Employee roles
+- Employee management
+- Task assignment and tracking
+- Real-time chat
+- Notifications
+- Employee-wise performance reports
+- Firebase Cloud Firestore integration
+
+## Technology Stack
+
+- Flutter
+- Dart
+- Firebase Authentication
+- Cloud Firestore
+- Firebase Cloud Messaging
 
 ## Getting Started
 
-This project is a starting point for a Flutter application.
+1. Clone this repository.
+2. Run `flutter pub get`.
+3. Configure Firebase for your application.
+4. Run `flutter run`.
 
-A few resources to get you started if this is your first Flutter project:
+## Build APK
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+```bash
+flutter build apk --release
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Project
+
+Osswal – Team & Work Management
+
+Version: 1.0.0
