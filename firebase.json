@@ -1,0 +1,39 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "osswal-business-management",
+          "appId": "1:380312989735:android:69cf9b5fa3446f18ec5e02",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "osswal-business-management",
+          "configurations": {
+            "android": "1:380312989735:android:69cf9b5fa3446f18ec5e02",
+            "ios": "1:380312989735:ios:ca5120cd1a3bd100ec5e02",
+            "macos": "1:380312989735:ios:ca5120cd1a3bd100ec5e02",
+            "web": "1:380312989735:web:c465b66cf92c278aec5e02",
+            "windows": "1:380312989735:web:8e6fc773c34587f7ec5e02"
+          }
+        }
+      }
+    }
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "disallowLegacyRuntimeConfig": true,
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "*.local"
+      ]
+    }
+  ]
+}
