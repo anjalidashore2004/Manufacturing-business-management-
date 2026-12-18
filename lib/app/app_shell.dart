@@ -10,7 +10,7 @@ import '../features/chat/chat_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/notifications/notification_screen.dart';
 import '../features/employees/employee_screen.dart';
-
+import '../features/production_inventory/screens/product_management_screen.dart';
 import '../common/widgets/app_sidebar.dart';
 import '../common/widgets/app_topbar.dart';
 import '../core/services/notification_service.dart';
@@ -42,6 +42,7 @@ class _AppShellState extends State<AppShell> {
     if (isAdmin) {
       return [
         'Dashboard',
+        'Product Management',
         'Tasks',
         'Live Chat',
         'Report',
@@ -52,6 +53,7 @@ class _AppShellState extends State<AppShell> {
 
     return [
       'Dashboard',
+      'Product Management',
       'Tasks',
       'Live Chat',
       'Notifications',
@@ -220,6 +222,9 @@ class _AppShellState extends State<AppShell> {
       case 'Dashboard':
         return DashboardScreen(role: widget.role);
 
+      case 'Product Management':
+        return const ProductManagementScreen();
+
       case 'Tasks':
         return const TaskScreen();
 
@@ -258,6 +263,8 @@ class _AppShellState extends State<AppShell> {
     switch (menu) {
       case 'Dashboard':
         return Icons.dashboard_outlined;
+      case 'Product Management':
+        return Icons.inventory_2_outlined;
       case 'Tasks':
         return Icons.task_alt_outlined;
       case 'Live Chat':
@@ -277,6 +284,8 @@ class _AppShellState extends State<AppShell> {
     switch (menu) {
       case 'Dashboard':
         return Icons.dashboard;
+      case 'Product Management':
+        return Icons.inventory_2;
       case 'Tasks':
         return Icons.task_alt;
       case 'Live Chat':
