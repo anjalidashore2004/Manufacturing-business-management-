@@ -223,7 +223,7 @@ class _AppShellState extends State<AppShell> {
         return DashboardScreen(role: widget.role);
 
       case 'Item Management':
-        return const ItemManagementScreen();
+        return const ProductManagementScreen();
 
       case 'Tasks':
         return const TaskScreen();
