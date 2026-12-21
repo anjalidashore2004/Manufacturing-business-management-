@@ -42,7 +42,7 @@ class _AppShellState extends State<AppShell> {
     if (isAdmin) {
       return [
         'Dashboard',
-        'Product Management',
+        'Item Management',
         'Tasks',
         'Live Chat',
         'Report',
@@ -53,7 +53,7 @@ class _AppShellState extends State<AppShell> {
 
     return [
       'Dashboard',
-      'Product Management',
+      'Item Management',
       'Tasks',
       'Live Chat',
       'Notifications',
@@ -222,8 +222,8 @@ class _AppShellState extends State<AppShell> {
       case 'Dashboard':
         return DashboardScreen(role: widget.role);
 
-      case 'Product Management':
-        return const ProductManagementScreen();
+      case 'Item Management':
+        return const ItemManagementScreen();
 
       case 'Tasks':
         return const TaskScreen();
@@ -263,7 +263,7 @@ class _AppShellState extends State<AppShell> {
     switch (menu) {
       case 'Dashboard':
         return Icons.dashboard_outlined;
-      case 'Product Management':
+      case 'Item Management':
         return Icons.inventory_2_outlined;
       case 'Tasks':
         return Icons.task_alt_outlined;
@@ -284,7 +284,7 @@ class _AppShellState extends State<AppShell> {
     switch (menu) {
       case 'Dashboard':
         return Icons.dashboard;
-      case 'Product Management':
+      case 'Item Management':
         return Icons.inventory_2;
       case 'Tasks':
         return Icons.task_alt;
