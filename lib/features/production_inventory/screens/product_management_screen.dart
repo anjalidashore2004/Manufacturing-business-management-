@@ -1,28 +1,80 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
-import '../models/product_model.dart';
+import '../models/raw_material_model.dart';
 import '../models/measurement_unit.dart';
-import '../services/product_firebase_service.dart';
+import '../services/raw_material_firebase_service.dart';
+import 'product_management_screen.dart';
 
-class ProductManagementScreen extends StatefulWidget {
-  const ProductManagementScreen({super.key});
+class ItemManagementScreen extends StatelessWidget {
+  const ItemManagementScreen({super.key});
+
+  static const Color primary = Color(0xFF2563EB);
+  static const Color background = Color(0xFFF5F7FB);
 
   @override
-  State<ProductManagementScreen> createState() => _ProductManagementScreenState();
+  Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        backgroundColor: background,
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          elevation: 0,
+          title: const Text(
+            'Item Management',
+            style: TextStyle(
+              color: Color(0xFF253047),
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          bottom: const TabBar(
+            labelColor: primary,
+            unselectedLabelColor: Colors.grey,
+            indicatorColor: primary,
+            tabs: [
+              Tab(
+                icon: Icon(Icons.inventory_2_outlined),
+                text: 'Finished Products',
+              ),
+              Tab(
+                icon: Icon(Icons.precision_manufacturing_outlined),
+                text: 'Raw Materials',
+              ),
+            ],
+          ),
+        ),
+        body: const TabBarView(
+          children: [
+            ProductManagementScreen(),
+            RawMaterialManagementTab(),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
-class _ProductManagementScreenState extends State<ProductManagementScreen> {
-  final ProductFirebaseService _service = ProductFirebaseService.instance;
+// --------------------------------------------------
+// RAW MATERIAL MANAGEMENT TAB
+// --------------------------------------------------
+
+class RawMaterialManagementTab extends StatefulWidget {
+  const RawMaterialManagementTab({super.key});
+
+  @override
+  State<RawMaterialManagementTab> createState() => _RawMaterialManagementTabState();
+}
+
+class _RawMaterialManagementTabState extends State<RawMaterialManagementTab> {
+  final RawMaterialFirebaseService _service = RawMaterialFirebaseService.instance;
+
   final TextEditingController _searchController = TextEditingController();
 
   String _metalFilter = 'all';
-  String _typeFilter = 'all';
 
-  static const Color _primary = Color(0xFF2563EB);
-  static const Color _background = Color(0xFFF5F7FB);
-  static const Color _textColor = Color(0xFF253047);
-  static const Color _mutedColor = Color(0xFF8993A5);
+  static const Color primary = Color(0xFF2563EB);
+  static const Color textColor = Color(0xFF253047);
+  static const Color mutedColor = Color(0xFF8993A5);
 
   @override
   void dispose() {
@@ -30,19 +82,35 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
     super.dispose();
   }
 
-  Future<void> _openProductForm({ProductModel? product}) async {
-    final result = await showDialog<ProductModel>(
+  List<RawMaterialModel> _filterMaterials(
+    List<RawMaterialModel> materials,
+  ) {
+    final search = _searchController.text.trim().toLowerCase();
+
+    return materials.where((material) {
+      final matchesSearch = material.materialName.toLowerCase().contains(search) || material.materialCode.toLowerCase().contains(search) || (material.grade ?? '').toLowerCase().contains(search) || (material.materialForm ?? '').toLowerCase().contains(search) || (material.specification ?? '').toLowerCase().contains(search);
+
+      final matchesMetal = _metalFilter == 'all' || material.metalType == _metalFilter;
+
+      return matchesSearch && matchesMetal;
+    }).toList();
+  }
+
+  Future<void> _openMaterialForm({
+    RawMaterialModel? material,
+  }) async {
+    final result = await showDialog<RawMaterialModel>(
       context: context,
-      builder: (_) => ProductFormDialog(product: product),
+      builder: (_) => RawMaterialFormDialog(material: material),
     );
 
     if (result == null || !mounted) return;
 
     try {
-      if (product == null) {
-        await _service.addProduct(result);
+      if (material == null) {
+        await _service.addRawMaterial(result);
       } else {
-        await _service.updateProduct(result);
+        await _service.updateRawMaterial(result);
       }
 
       if (!mounted) return;
@@ -50,24 +118,25 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            product == null ? 'Product added successfully.' : 'Product updated successfully.',
+            material == null ? 'Raw material added successfully.' : 'Raw material updated successfully.',
           ),
         ),
       );
     } catch (e) {
       if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error: $e')),
       );
     }
   }
 
-  Future<void> _changeProductStatus(ProductModel product) async {
-    final newStatus = !product.isActive;
+  Future<void> _changeStatus(RawMaterialModel material) async {
+    final newStatus = !material.isActive;
 
     try {
-      await _service.setProductActive(
-        productId: product.id,
+      await _service.setRawMaterialActive(
+        materialId: material.id,
         isActive: newStatus,
       );
 
@@ -76,45 +145,32 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            newStatus ? 'Product activated.' : 'Product deactivated.',
+            newStatus ? 'Raw material activated.' : 'Raw material deactivated.',
           ),
         ),
       );
     } catch (e) {
       if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error: $e')),
       );
     }
   }
 
-  List<ProductModel> _filterProducts(List<ProductModel> products) {
-    final search = _searchController.text.trim().toLowerCase();
-
-    return products.where((product) {
-      final matchesSearch = product.productName.toLowerCase().contains(search) || product.productCode.toLowerCase().contains(search) || (product.grade ?? '').toLowerCase().contains(search) || (product.description ?? '').toLowerCase().contains(search);
-
-      final matchesMetal = _metalFilter == 'all' || product.metalType == _metalFilter;
-
-      final matchesType = _typeFilter == 'all' || product.productType == _typeFilter;
-
-      return matchesSearch && matchesMetal && matchesType;
-    }).toList();
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _background,
-      body: StreamBuilder<List<ProductModel>>(
-        stream: _service.watchProducts(),
+      backgroundColor: const Color(0xFFF5F7FB),
+      body: StreamBuilder<List<RawMaterialModel>>(
+        stream: _service.watchRawMaterials(),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Text(
-                  'Unable to load products.\n${snapshot.error}',
+                  'Unable to load raw materials.\n${snapshot.error}',
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -122,158 +178,169 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
           }
 
           if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
           }
 
-          final allProducts = snapshot.data ?? [];
-          final products = _filterProducts(allProducts);
+          final allMaterials = snapshot.data ?? [];
+          final materials = _filterMaterials(allMaterials);
+          final activeCount = allMaterials.where((item) => item.isActive).length;
 
-          final activeCount = allProducts.where((product) => product.isActive).length;
-          final standardCount = allProducts.where((product) => product.productType == 'standard').length;
-          final customizedCount = allProducts.where((product) => product.productType == 'customized').length;
-
-          return Column(
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(22),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildHeader(),
-                      const SizedBox(height: 22),
-
-                      // SUMMARY CARDS
-                      LayoutBuilder(
-                        builder: (context, constraints) {
-                          final width = constraints.maxWidth;
-                          final columns = width >= 1050
-                              ? 4
-                              : width >= 600
-                                  ? 2
-                                  : 1;
-
-                          final cardWidth = (width - ((columns - 1) * 12)) / columns;
-
-                          return Wrap(
-                            spacing: 12,
-                            runSpacing: 12,
-                            children: [
-                              SizedBox(
-                                width: cardWidth,
-                                child: _summaryCard(
-                                  title: 'TOTAL PRODUCTS',
-                                  value: allProducts.length.toString(),
-                                  icon: Icons.inventory_2_outlined,
-                                  color: _primary,
-                                ),
-                              ),
-                              SizedBox(
-                                width: cardWidth,
-                                child: _summaryCard(
-                                  title: 'ACTIVE LISTINGS',
-                                  value: activeCount.toString(),
-                                  icon: Icons.check_circle_outline,
-                                  color: const Color(0xFF23966B),
-                                ),
-                              ),
-                              SizedBox(
-                                width: cardWidth,
-                                child: _summaryCard(
-                                  title: 'STANDARD PRODUCTS',
-                                  value: standardCount.toString(),
-                                  icon: Icons.category_outlined,
-                                  color: const Color(0xFFB7791F),
-                                ),
-                              ),
-                              SizedBox(
-                                width: cardWidth,
-                                child: _summaryCard(
-                                  title: 'CUSTOMIZED PRODUCTS',
-                                  value: customizedCount.toString(),
-                                  icon: Icons.design_services_outlined,
-                                  color: const Color(0xFF8B5CF6),
-                                ),
-                              ),
-                            ],
-                          );
-                        },
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(22),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: FilledButton.icon(
+                    onPressed: () => _openMaterialForm(),
+                    icon: const Icon(Icons.add, size: 18),
+                    label: const Text('Add Raw Material'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: primary,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 13,
                       ),
-
-                      const SizedBox(height: 24),
-
-                      // SEARCH AND FILTERS
-                      _buildToolbar(),
-
-                      const SizedBox(height: 16),
-
-                      // PRODUCT TABLE
-                      _buildProductTable(products),
-
-                      const SizedBox(height: 12),
-
-                      Row(
-                        children: [
-                          Text(
-                            'Showing ${products.length} of ${allProducts.length} products',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: _mutedColor,
-                            ),
-                          ),
-                          const Spacer(),
-                          if (_metalFilter != 'all' || _typeFilter != 'all' || _searchController.text.isNotEmpty)
-                            TextButton.icon(
-                              onPressed: () {
-                                setState(() {
-                                  _searchController.clear();
-                                  _metalFilter = 'all';
-                                  _typeFilter = 'all';
-                                });
-                              },
-                              icon: const Icon(Icons.refresh, size: 16),
-                              label: const Text('Clear filters'),
-                            ),
-                        ],
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 20),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final columns = constraints.maxWidth >= 700 ? 2 : 1;
+                    final cardWidth = (constraints.maxWidth - (columns - 1) * 12) / columns;
+
+                    return Wrap(
+                      spacing: 12,
+                      runSpacing: 12,
+                      children: [
+                        SizedBox(
+                          width: cardWidth,
+                          child: _summaryCard(
+                            'TOTAL RAW MATERIALS',
+                            allMaterials.length.toString(),
+                            Icons.category_outlined,
+                            primary,
+                          ),
+                        ),
+                        SizedBox(
+                          width: cardWidth,
+                          child: _summaryCard(
+                            'ACTIVE MATERIALS',
+                            activeCount.toString(),
+                            Icons.check_circle_outline,
+                            const Color(0xFF23966B),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+                const SizedBox(height: 22),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final search = TextField(
+                      controller: _searchController,
+                      onChanged: (_) => setState(() {}),
+                      decoration: InputDecoration(
+                        hintText: 'Search material name, code, grade...',
+                        prefixIcon: const Icon(Icons.search),
+                        suffixIcon: _searchController.text.isEmpty
+                            ? null
+                            : IconButton(
+                                onPressed: () {
+                                  _searchController.clear();
+                                  setState(() {});
+                                },
+                                icon: const Icon(Icons.close),
+                              ),
+                        filled: true,
+                        fillColor: Colors.white,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                      ),
+                    );
+
+                    final metalDropdown = DropdownButtonFormField<String>(
+                      initialValue: _metalFilter,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        filled: true,
+                        fillColor: Colors.white,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                      ),
+                      items: const [
+                        DropdownMenuItem(
+                          value: 'all',
+                          child: Text('All Metals'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'steel',
+                          child: Text('Steel'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'aluminium',
+                          child: Text('Aluminium'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'other',
+                          child: Text('Other'),
+                        ),
+                      ],
+                      onChanged: (value) {
+                        setState(() => _metalFilter = value ?? 'all');
+                      },
+                    );
+
+                    if (constraints.maxWidth < 600) {
+                      return Column(
+                        children: [
+                          search,
+                          const SizedBox(height: 10),
+                          metalDropdown,
+                        ],
+                      );
+                    }
+
+                    return Row(
+                      children: [
+                        Expanded(flex: 3, child: search),
+                        const SizedBox(width: 12),
+                        SizedBox(width: 180, child: metalDropdown),
+                      ],
+                    );
+                  },
+                ),
+                const SizedBox(height: 18),
+                if (materials.isEmpty) _emptyState() else _materialList(materials),
+                const SizedBox(height: 12),
+                Text(
+                  'Showing ${materials.length} of ${allMaterials.length} raw materials',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: mutedColor,
+                  ),
+                ),
+              ],
+            ),
           );
         },
       ),
     );
   }
 
-  Widget _buildHeader() {
-    return Align(
-      alignment: Alignment.centerRight,
-      child: FilledButton.icon(
-        onPressed: () => _openProductForm(),
-        icon: const Icon(Icons.add, size: 18),
-        label: const Text('Add Product'),
-        style: FilledButton.styleFrom(
-          backgroundColor: _primary,
-          padding: const EdgeInsets.symmetric(
-            horizontal: 18,
-            vertical: 13,
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _summaryCard({
-    required String title,
-    required String value,
-    required IconData icon,
-    required Color color,
-  }) {
+  Widget _summaryCard(
+    String title,
+    String value,
+    IconData icon,
+    Color color,
+  ) {
     return Container(
       padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
@@ -290,552 +357,240 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
               color: color.withValues(alpha: 0.10),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(icon, color: color, size: 22),
+            child: Icon(icon, color: color),
           ),
           const SizedBox(width: 13),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 10,
-                    letterSpacing: 0.6,
-                    fontWeight: FontWeight.w700,
-                    color: _mutedColor,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  value,
-                  style: const TextStyle(
-                    fontSize: 25,
-                    fontWeight: FontWeight.w800,
-                    color: _textColor,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildToolbar() {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final compact = constraints.maxWidth < 650;
-
-        final search = TextField(
-          controller: _searchController,
-          onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(
-            hintText: 'Search product name, SKU, grade or specification...',
-            hintStyle: const TextStyle(fontSize: 13),
-            prefixIcon: const Icon(Icons.search, size: 20),
-            suffixIcon: _searchController.text.isEmpty
-                ? null
-                : IconButton(
-                    onPressed: () {
-                      _searchController.clear();
-                      setState(() {});
-                    },
-                    icon: const Icon(Icons.close, size: 18),
-                  ),
-            filled: true,
-            fillColor: Colors.white,
-            contentPadding: const EdgeInsets.symmetric(vertical: 13),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(9),
-              borderSide: const BorderSide(color: Color(0xFFE3E8EF)),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(9),
-              borderSide: const BorderSide(color: Color(0xFFE3E8EF)),
-            ),
-          ),
-        );
-
-        final metalDropdown = _filterDropdown(
-          value: _metalFilter,
-          hint: 'All Metals',
-          items: const [
-            DropdownMenuItem(value: 'all', child: Text('All Metals')),
-            DropdownMenuItem(value: 'steel', child: Text('Steel')),
-            DropdownMenuItem(value: 'aluminium', child: Text('Aluminium')),
-          ],
-          onChanged: (value) {
-            setState(() => _metalFilter = value ?? 'all');
-          },
-        );
-
-        final typeDropdown = _filterDropdown(
-          value: _typeFilter,
-          hint: 'All Types',
-          items: const [
-            DropdownMenuItem(value: 'all', child: Text('All Types')),
-            DropdownMenuItem(value: 'standard', child: Text('Standard')),
-            DropdownMenuItem(value: 'customized', child: Text('Customized')),
-          ],
-          onChanged: (value) {
-            setState(() => _typeFilter = value ?? 'all');
-          },
-        );
-
-        if (compact) {
-          return Column(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              search,
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(child: metalDropdown),
-                  const SizedBox(width: 10),
-                  Expanded(child: typeDropdown),
-                ],
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  color: mutedColor,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 25,
+                  fontWeight: FontWeight.w800,
+                  color: textColor,
+                ),
               ),
             ],
-          );
-        }
-
-        return Row(
-          children: [
-            Expanded(flex: 5, child: search),
-            const SizedBox(width: 10),
-            SizedBox(width: 150, child: metalDropdown),
-            const SizedBox(width: 10),
-            SizedBox(width: 150, child: typeDropdown),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _filterDropdown({
-    required String value,
-    required String hint,
-    required List<DropdownMenuItem<String>> items,
-    required ValueChanged<String?> onChanged,
-  }) {
-    return DropdownButtonFormField<String>(
-      initialValue: value,
-      isExpanded: true,
-      decoration: InputDecoration(
-        filled: true,
-        fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 12,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(9),
-          borderSide: const BorderSide(color: Color(0xFFE3E8EF)),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(9),
-          borderSide: const BorderSide(color: Color(0xFFE3E8EF)),
-        ),
-      ),
-      items: items,
-      onChanged: onChanged,
-    );
-  }
-
-  Widget _buildProductTable(List<ProductModel> products) {
-    if (products.isEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 65),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(11),
-          border: Border.all(color: const Color(0xFFE9EDF3)),
-        ),
-        child: const Column(
-          children: [
-            Icon(
-              Icons.inventory_2_outlined,
-              size: 48,
-              color: Color(0xFFADB6C4),
-            ),
-            SizedBox(height: 12),
-            Text(
-              'No products found',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: _textColor,
-              ),
-            ),
-            SizedBox(height: 5),
-            Text(
-              'Try changing your search or filters.',
-              style: TextStyle(fontSize: 13, color: _mutedColor),
-            ),
-          ],
-        ),
-      );
-    }
-
-    return Container(
-        width: double.infinity,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(11),
-          border: Border.all(color: const Color(0xFFE5EAF1)),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(11),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              return SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: SizedBox(
-                  width: constraints.maxWidth,
-                  child: DataTable(
-                    headingRowColor: WidgetStateProperty.all(
-                      const Color(0xFFF8FAFC),
-                    ),
-                    headingRowHeight: 48,
-                    dataRowMinHeight: 72,
-                    dataRowMaxHeight: 82,
-                    horizontalMargin: 18,
-                    columnSpacing: 16,
-                    dividerThickness: 0.6,
-                    headingTextStyle: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF687386),
-                      letterSpacing: 0.3,
-                    ),
-                    dataTextStyle: const TextStyle(
-                      fontSize: 12,
-                      color: _textColor,
-                    ),
-                    columns: const [
-                      DataColumn(label: Text('PRODUCT NAME')),
-                      DataColumn(label: Text('SKU / CODE')),
-                      DataColumn(label: Text('CATEGORY')),
-                      DataColumn(label: Text('BASE UNIT')),
-                      DataColumn(label: Text('SPECIFICATIONS')),
-                      DataColumn(label: Text('STATUS')),
-                      DataColumn(label: Text('ACTIONS')),
-                    ],
-                    rows: products.map((product) {
-                      return DataRow(
-                        cells: [
-                          DataCell(_productNameCell(product)),
-                          DataCell(_codeCell(product.productCode)),
-                          DataCell(_categoryCell(product)),
-                          DataCell(_unitCell(product)),
-                          DataCell(_specificationCell(product)),
-                          DataCell(_statusCell(product.isActive)),
-                          DataCell(_actionMenu(product)),
-                        ],
-                      );
-                    }).toList(),
-                  ),
-                ),
-              );
-            },
-          ),
-        ));
-  }
-
-  Widget _productNameCell(ProductModel product) {
-    final isSteel = product.metalType == 'steel';
-
-    return SizedBox(
-      width: 205,
-      child: Row(
-        children: [
-          Container(
-            height: 37,
-            width: 37,
-            decoration: BoxDecoration(
-              color: isSteel ? const Color(0xFFEAF1FF) : const Color(0xFFEAF8F4),
-              borderRadius: BorderRadius.circular(9),
-            ),
-            child: Icon(
-              isSteel ? Icons.precision_manufacturing : Icons.layers_outlined,
-              size: 19,
-              color: isSteel ? const Color(0xFF4777C8) : const Color(0xFF269675),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  product.productName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: _textColor,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  product.productType == 'standard' ? 'Standard product' : 'Customized product',
-                  style: const TextStyle(
-                    fontSize: 10,
-                    color: _mutedColor,
-                  ),
-                ),
-              ],
-            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _codeCell(String code) {
+  Widget _emptyState() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 55),
       decoration: BoxDecoration(
-        color: const Color(0xFFF0F4FC),
-        borderRadius: BorderRadius.circular(5),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(11),
+        border: Border.all(color: const Color(0xFFE9EDF3)),
       ),
-      child: Text(
-        code,
-        style: const TextStyle(
-          fontSize: 11,
-          color: Color(0xFF3766AE),
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    );
-  }
-
-  Widget _categoryCell(ProductModel product) {
-    final isSteel = product.metalType == 'steel';
-
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _smallTag(
-          product.metalType.toUpperCase(),
-          isSteel ? const Color(0xFFEAF1FF) : const Color(0xFFEAF8F4),
-          isSteel ? const Color(0xFF3766AE) : const Color(0xFF218465),
-        ),
-        const SizedBox(height: 5),
-        Text(
-          product.productType == 'standard' ? 'Standard' : 'Customized',
-          style: const TextStyle(fontSize: 10, color: _mutedColor),
-        ),
-      ],
-    );
-  }
-
-  Widget _unitCell(ProductModel product) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          product.baseUnitCode,
-          style: const TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: 12,
+      child: const Column(
+        children: [
+          Icon(
+            Icons.inventory_outlined,
+            size: 45,
+            color: Color(0xFFADB6C4),
           ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          '${product.supportedUnitCodes.length} supported',
-          style: const TextStyle(fontSize: 10, color: _mutedColor),
-        ),
-      ],
+          SizedBox(height: 12),
+          Text(
+            'No raw materials found',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: textColor,
+            ),
+          ),
+          SizedBox(height: 5),
+          Text(
+            'Add a raw material or change your search.',
+            style: TextStyle(fontSize: 13, color: mutedColor),
+          ),
+        ],
+      ),
     );
   }
 
-  Widget _specificationCell(ProductModel product) {
-    final specifications = <String>[];
-
-    if (product.grade != null && product.grade!.trim().isNotEmpty) {
-      specifications.add(product.grade!.trim());
-    }
-
-    if (product.description != null && product.description!.trim().isNotEmpty) {
-      specifications.add(product.description!.trim());
-    }
-
-    if (specifications.isEmpty) {
-      return const Text(
-        'Not specified',
-        style: TextStyle(fontSize: 11, color: _mutedColor),
-      );
-    }
-
-    return SizedBox(
-      width: 190,
-      child: Wrap(
-        spacing: 5,
-        runSpacing: 5,
-        children: specifications.take(3).map((item) {
-          return _smallTag(
-            item,
-            const Color(0xFFF1F3F6),
-            const Color(0xFF667085),
+  Widget _materialList(List<RawMaterialModel> materials) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(11),
+        border: Border.all(color: const Color(0xFFE9EDF3)),
+      ),
+      child: Column(
+        children: materials.map((material) {
+          return Column(
+            children: [
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 7,
+                ),
+                leading: CircleAvatar(
+                  backgroundColor: const Color(0xFFEAF1FF),
+                  child: Icon(
+                    Icons.layers_outlined,
+                    color: primary,
+                  ),
+                ),
+                title: Text(
+                  material.materialName,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: textColor,
+                  ),
+                ),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 5),
+                  child: Wrap(
+                    spacing: 7,
+                    runSpacing: 5,
+                    children: [
+                      _tag(material.materialCode),
+                      _tag(material.metalType.toUpperCase()),
+                      _tag('Unit: ${material.baseUnitCode}'),
+                      if (material.grade?.isNotEmpty == true) _tag(material.grade!),
+                      _tag(
+                        material.isActive ? 'ACTIVE' : 'INACTIVE',
+                        active: material.isActive,
+                      ),
+                    ],
+                  ),
+                ),
+                trailing: PopupMenuButton<String>(
+                  onSelected: (value) {
+                    if (value == 'edit') {
+                      _openMaterialForm(material: material);
+                    } else if (value == 'status') {
+                      _changeStatus(material);
+                    }
+                  },
+                  itemBuilder: (_) => [
+                    const PopupMenuItem(
+                      value: 'edit',
+                      child: Text('Edit'),
+                    ),
+                    PopupMenuItem(
+                      value: 'status',
+                      child: Text(
+                        material.isActive ? 'Deactivate' : 'Activate',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (material != materials.last) const Divider(height: 1),
+            ],
           );
         }).toList(),
       ),
     );
   }
 
-  Widget _statusCell(bool isActive) {
-    return _smallTag(
-      isActive ? 'ACTIVE' : 'INACTIVE',
-      isActive ? const Color(0xFFE8F7EF) : const Color(0xFFFCEBEC),
-      isActive ? const Color(0xFF21865A) : const Color(0xFFCA454B),
-    );
-  }
+  Widget _tag(String label, {bool? active}) {
+    final color = active == null
+        ? const Color(0xFFF0F4FC)
+        : active
+            ? const Color(0xFFE8F7EF)
+            : const Color(0xFFFCEBEC);
 
-  Widget _smallTag(String text, Color background, Color foreground) {
+    final foreground = active == null
+        ? const Color(0xFF3766AE)
+        : active
+            ? const Color(0xFF21865A)
+            : const Color(0xFFCA454B);
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
       decoration: BoxDecoration(
-        color: background,
+        color: color,
         borderRadius: BorderRadius.circular(5),
       ),
       child: Text(
-        text,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
+        label,
         style: TextStyle(
-          fontSize: 9,
+          fontSize: 10,
           fontWeight: FontWeight.w700,
           color: foreground,
         ),
       ),
     );
   }
-
-  Widget _actionMenu(ProductModel product) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        IconButton(
-          constraints: const BoxConstraints(
-            minWidth: 32,
-            minHeight: 32,
-          ),
-          padding: EdgeInsets.zero,
-          visualDensity: VisualDensity.compact,
-          tooltip: 'Edit product',
-          onPressed: () => _openProductForm(product: product),
-          icon: const Icon(Icons.edit_outlined, size: 17),
-          style: IconButton.styleFrom(
-            foregroundColor: const Color(0xFF65738A),
-            backgroundColor: const Color(0xFFF6F8FB),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(6),
-            ),
-          ),
-        ),
-        PopupMenuButton<String>(
-          padding: EdgeInsets.zero,
-          constraints: const BoxConstraints(
-            minWidth: 32,
-            minHeight: 32,
-          ),
-          iconSize: 18,
-          tooltip: 'More actions',
-          onSelected: (value) {
-            if (value == 'status') {
-              _changeProductStatus(product);
-            }
-          },
-          itemBuilder: (_) => [
-            PopupMenuItem(
-              value: 'status',
-              child: Text(
-                product.isActive ? 'Deactivate' : 'Activate',
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
 }
 
 // --------------------------------------------------
-// ADD / EDIT PRODUCT FORM
+// ADD / EDIT RAW MATERIAL FORM
 // --------------------------------------------------
 
-class ProductFormDialog extends StatefulWidget {
-  final ProductModel? product;
+class RawMaterialFormDialog extends StatefulWidget {
+  final RawMaterialModel? material;
 
-  const ProductFormDialog({
+  const RawMaterialFormDialog({
     super.key,
-    this.product,
+    this.material,
   });
 
   @override
-  State<ProductFormDialog> createState() => _ProductFormDialogState();
+  State<RawMaterialFormDialog> createState() => _RawMaterialFormDialogState();
 }
 
-class _ProductFormDialogState extends State<ProductFormDialog> {
+class _RawMaterialFormDialogState extends State<RawMaterialFormDialog> {
   final _formKey = GlobalKey<FormState>();
 
   late final TextEditingController _codeController;
   late final TextEditingController _nameController;
   late final TextEditingController _gradeController;
+  late final TextEditingController _formController;
+  late final TextEditingController _specificationController;
   late final TextEditingController _descriptionController;
-  late final TextEditingController _customerIdController;
-  late final TextEditingController _customerNameController;
+  late final TextEditingController _reorderController;
+  late final TextEditingController _supplierIdController;
+  late final TextEditingController _supplierNameController;
 
   String _metalType = 'steel';
-  String _productType = 'standard';
-  String _baseUnitCode = 'PCS';
+  String _baseUnitCode = 'KG';
 
-  final Set<String> _supportedUnits = {'PCS'};
+  final Set<String> _supportedUnits = {'KG'};
 
-  bool get isEditing => widget.product != null;
+  bool get isEditing => widget.material != null;
 
   @override
   void initState() {
     super.initState();
 
-    final product = widget.product;
+    final material = widget.material;
 
-    _codeController = TextEditingController(
-      text: product?.productCode ?? '',
+    _codeController = TextEditingController(text: material?.materialCode ?? '');
+    _nameController = TextEditingController(text: material?.materialName ?? '');
+    _gradeController = TextEditingController(text: material?.grade ?? '');
+    _formController = TextEditingController(text: material?.materialForm ?? '');
+    _specificationController = TextEditingController(text: material?.specification ?? '');
+    _descriptionController = TextEditingController(text: material?.description ?? '');
+    _reorderController = TextEditingController(
+      text: material?.reorderLevel.toString() ?? '0',
     );
-    _nameController = TextEditingController(
-      text: product?.productName ?? '',
-    );
-    _gradeController = TextEditingController(
-      text: product?.grade ?? '',
-    );
-    _descriptionController = TextEditingController(
-      text: product?.description ?? '',
-    );
-    _customerIdController = TextEditingController(
-      text: product?.customerId ?? '',
-    );
-    _customerNameController = TextEditingController(
-      text: product?.customerName ?? '',
-    );
+    _supplierIdController = TextEditingController(text: material?.preferredSupplierId ?? '');
+    _supplierNameController = TextEditingController(text: material?.preferredSupplierName ?? '');
 
-    if (product != null) {
-      _metalType = product.metalType;
-      _productType = product.productType;
-      _baseUnitCode = product.baseUnitCode;
+    if (material != null) {
+      _metalType = material.metalType;
+      _baseUnitCode = material.baseUnitCode;
 
       _supportedUnits
         ..clear()
-        ..addAll(product.supportedUnitCodes);
+        ..addAll(material.supportedUnitCodes);
 
       if (_supportedUnits.isEmpty) {
         _supportedUnits.add(_baseUnitCode);
@@ -848,13 +603,16 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
     _codeController.dispose();
     _nameController.dispose();
     _gradeController.dispose();
+    _formController.dispose();
+    _specificationController.dispose();
     _descriptionController.dispose();
-    _customerIdController.dispose();
-    _customerNameController.dispose();
+    _reorderController.dispose();
+    _supplierIdController.dispose();
+    _supplierNameController.dispose();
     super.dispose();
   }
 
-  void _saveProduct() {
+  void _saveMaterial() {
     if (!_formKey.currentState!.validate()) return;
 
     if (!_supportedUnits.contains(_baseUnitCode)) {
@@ -867,71 +625,56 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
     }
 
     final now = DateTime.now();
-    final oldProduct = widget.product;
+    final oldMaterial = widget.material;
 
-    final product = ProductModel(
-      id: oldProduct?.id ?? '',
-      productCode: _codeController.text.trim().toUpperCase(),
-      productName: _nameController.text.trim(),
+    final material = RawMaterialModel(
+      id: oldMaterial?.id ?? '',
+      materialCode: _codeController.text.trim().toUpperCase(),
+      materialName: _nameController.text.trim(),
       metalType: _metalType,
-      productType: _productType,
-      grade: _gradeController.text.trim().isEmpty ? null : _gradeController.text.trim(),
-      description: _descriptionController.text.trim().isEmpty ? null : _descriptionController.text.trim(),
+      grade: _optionalValue(_gradeController.text),
+      materialForm: _optionalValue(_formController.text),
+      specification: _optionalValue(_specificationController.text),
+      description: _optionalValue(_descriptionController.text),
       baseUnitCode: _baseUnitCode,
       supportedUnitCodes: _supportedUnits.toList(),
-      customerId: _productType == 'customized' ? _customerIdController.text.trim() : null,
-      customerName: _productType == 'customized' ? _customerNameController.text.trim() : null,
-      isActive: oldProduct?.isActive ?? true,
-      createdAt: oldProduct?.createdAt ?? now,
+      reorderLevel: double.parse(_reorderController.text.trim()),
+      preferredSupplierId: _optionalValue(_supplierIdController.text),
+      preferredSupplierName: _optionalValue(_supplierNameController.text),
+      isActive: oldMaterial?.isActive ?? true,
+      createdAt: oldMaterial?.createdAt ?? now,
       updatedAt: now,
-      createdBy: oldProduct?.createdBy ?? FirebaseAuth.instance.currentUser?.uid ?? '',
+      createdBy: oldMaterial?.createdBy ?? '',
     );
 
-    Navigator.of(context).pop(product);
+    Navigator.of(context).pop(material);
+  }
+
+  String? _optionalValue(String value) {
+    return value.trim().isEmpty ? null : value.trim();
   }
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(isEditing ? 'Edit Product' : 'Add Product'),
+      title: Text(isEditing ? 'Edit Raw Material' : 'Add Raw Material'),
       content: SizedBox(
-        width: 480,
+        width: 500,
         child: SingleChildScrollView(
           child: Form(
             key: _formKey,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                TextFormField(
-                  controller: _codeController,
-                  textCapitalization: TextCapitalization.characters,
-                  decoration: const InputDecoration(
-                    labelText: 'Product Code *',
-                    hintText: 'Example: OSS-001',
-                    border: OutlineInputBorder(),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Enter product code';
-                    }
-                    return null;
-                  },
+                _textField(
+                  _codeController,
+                  'Material Code *',
+                  hint: 'Example: RM-001',
                 ),
-                const SizedBox(height: 14),
-                TextFormField(
-                  controller: _nameController,
-                  decoration: const InputDecoration(
-                    labelText: 'Product Name *',
-                    border: OutlineInputBorder(),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Enter product name';
-                    }
-                    return null;
-                  },
+                _textField(
+                  _nameController,
+                  'Material Name *',
                 ),
-                const SizedBox(height: 14),
                 DropdownButtonFormField<String>(
                   initialValue: _metalType,
                   decoration: const InputDecoration(
@@ -947,6 +690,10 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                       value: 'aluminium',
                       child: Text('Aluminium'),
                     ),
+                    DropdownMenuItem(
+                      value: 'other',
+                      child: Text('Other'),
+                    ),
                   ],
                   onChanged: (value) {
                     if (value != null) {
@@ -955,72 +702,36 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                   },
                 ),
                 const SizedBox(height: 14),
-                DropdownButtonFormField<String>(
-                  initialValue: _productType,
-                  decoration: const InputDecoration(
-                    labelText: 'Product Type',
-                    border: OutlineInputBorder(),
+                _textField(_gradeController, 'Grade'),
+                _textField(
+                  _formController,
+                  'Material Form',
+                  hint: 'Example: Sheet, Coil, Rod, Pipe, Bar',
+                ),
+                _textField(
+                  _specificationController,
+                  'Specification',
+                ),
+                _textField(
+                  _descriptionController,
+                  'Description',
+                  maxLines: 2,
+                ),
+                _textField(
+                  _reorderController,
+                  'Reorder Level *',
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
                   ),
-                  items: const [
-                    DropdownMenuItem(
-                      value: 'standard',
-                      child: Text('Standard Product'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'customized',
-                      child: Text('Customized Product'),
-                    ),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) {
-                      setState(() => _productType = value);
+                  validator: (value) {
+                    final number = double.tryParse(value ?? '');
+                    if (number == null || !number.isFinite || number < 0) {
+                      return 'Enter a valid non-negative number';
                     }
+                    return null;
                   },
                 ),
-                if (_productType == 'customized') ...[
-                  const SizedBox(height: 14),
-                  TextFormField(
-                    controller: _customerIdController,
-                    decoration: const InputDecoration(
-                      labelText: 'Customer ID *',
-                      helperText: 'Use the existing Firestore customer ID.',
-                      border: OutlineInputBorder(),
-                    ),
-                    validator: (value) {
-                      if (_productType == 'customized' && (value == null || value.trim().isEmpty)) {
-                        return 'Enter customer ID';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 14),
-                  TextFormField(
-                    controller: _customerNameController,
-                    decoration: const InputDecoration(
-                      labelText: 'Customer Name',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                ],
                 const SizedBox(height: 14),
-                TextFormField(
-                  controller: _gradeController,
-                  decoration: const InputDecoration(
-                    labelText: 'Grade (Optional)',
-                    hintText: 'Example: SS304',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                TextFormField(
-                  controller: _descriptionController,
-                  maxLines: 2,
-                  decoration: const InputDecoration(
-                    labelText: 'Description / Specifications',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 18),
                 DropdownButtonFormField<String>(
                   initialValue: _baseUnitCode,
                   decoration: const InputDecoration(
@@ -1071,12 +782,19 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                     );
                   }).toList(),
                 ),
+                const SizedBox(height: 14),
+                _textField(
+                  _supplierIdController,
+                  'Preferred Supplier ID',
+                ),
+                _textField(
+                  _supplierNameController,
+                  'Preferred Supplier Name',
+                ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Note: Selecting multiple units does not automatically '
-                  'define conversions between pieces and weight. '
-                  'Product-specific conversion rules will be added '
-                  'with inventory management.',
+                  'Unit selection does not automatically define conversions. '
+                  'Material-specific conversion rules can be added with inventory management.',
                   style: TextStyle(
                     fontSize: 12,
                     color: Colors.grey,
@@ -1093,10 +811,41 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
           child: const Text('Cancel'),
         ),
         FilledButton(
-          onPressed: _saveProduct,
-          child: Text(isEditing ? 'Update' : 'Save Product'),
+          onPressed: _saveMaterial,
+          child: Text(isEditing ? 'Update' : 'Save Material'),
         ),
       ],
+    );
+  }
+
+  Widget _textField(
+    TextEditingController controller,
+    String label, {
+    String? hint,
+    int maxLines = 1,
+    TextInputType? keyboardType,
+    String? Function(String?)? validator,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: TextFormField(
+        controller: controller,
+        maxLines: maxLines,
+        keyboardType: keyboardType,
+        textCapitalization: label.contains('Code') ? TextCapitalization.characters : TextCapitalization.sentences,
+        decoration: InputDecoration(
+          labelText: label,
+          hintText: hint,
+          border: const OutlineInputBorder(),
+        ),
+        validator: validator ??
+            (value) {
+              if (label.endsWith('*') && (value == null || value.trim().isEmpty)) {
+                return 'This field is required';
+              }
+              return null;
+            },
+      ),
     );
   }
 }
