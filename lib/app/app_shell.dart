@@ -10,7 +10,7 @@ import '../features/chat/chat_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/notifications/notification_screen.dart';
 import '../features/employees/employee_screen.dart';
-import '../features/production_inventory/screens/product_management_screen.dart';
+import '../features/production_inventory/screens/item_management_screen.dart';
 import '../common/widgets/app_sidebar.dart';
 import '../common/widgets/app_topbar.dart';
 import '../core/services/notification_service.dart';

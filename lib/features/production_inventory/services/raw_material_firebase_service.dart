@@ -50,10 +50,15 @@ class RawMaterialFirebaseService {
     });
   }
 
+  // Name expected by ItemManagementScreen.
+  Stream<List<RawMaterialModel>> watchRawMaterials({
+    bool activeOnly = false,
+  }) {
+    return watchMaterials(activeOnly: activeOnly);
+  }
+
   // Get one raw material.
-  Future<RawMaterialModel?> getMaterialById(
-    String materialId,
-  ) async {
+  Future<RawMaterialModel?> getMaterialById(String materialId) async {
     final doc = await _materials.doc(materialId).get();
 
     if (!doc.exists || doc.data() == null) {
@@ -82,7 +87,6 @@ class RawMaterialFirebaseService {
     }
 
     final docRef = _materials.doc();
-
     final data = material.toMap();
 
     data['materialCode'] = normalizedCode;
@@ -93,6 +97,11 @@ class RawMaterialFirebaseService {
     await docRef.set(data);
 
     return docRef.id;
+  }
+
+  // Name expected by ItemManagementScreen.
+  Future<String> addRawMaterial(RawMaterialModel material) {
+    return addMaterial(material);
   }
 
   // Update raw material.
@@ -125,6 +134,11 @@ class RawMaterialFirebaseService {
     await _materials.doc(material.id).update(data);
   }
 
+  // Name expected by ItemManagementScreen.
+  Future<void> updateRawMaterial(RawMaterialModel material) {
+    return updateMaterial(material);
+  }
+
   // Activate or deactivate raw material.
   Future<void> setMaterialActive({
     required String materialId,
@@ -138,6 +152,17 @@ class RawMaterialFirebaseService {
       'isActive': isActive,
       'updatedAt': FieldValue.serverTimestamp(),
     });
+  }
+
+  // Name expected by ItemManagementScreen.
+  Future<void> setRawMaterialActive({
+    required String materialId,
+    required bool isActive,
+  }) {
+    return setMaterialActive(
+      materialId: materialId,
+      isActive: isActive,
+    );
   }
 
   // Validate raw material.

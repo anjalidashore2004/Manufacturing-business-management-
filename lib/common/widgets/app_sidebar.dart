@@ -95,12 +95,11 @@ class AppSidebar extends StatelessWidget {
             title: 'Dashboard',
           ),
 
-          // Product Management - Admin and Employee
+          // Item Management - Admin and Employee
           _menuItem(
             icon: Icons.inventory_2_outlined,
-            title: 'Product Management',
+            title: 'Item Management',
           ),
-
           // Tasks
           _menuItem(
             icon: Icons.task_alt_outlined,

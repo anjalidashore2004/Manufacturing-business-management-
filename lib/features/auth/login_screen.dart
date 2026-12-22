@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/constants/app_constants.dart';
 
@@ -34,9 +35,7 @@ class _LoginScreenState extends State<LoginScreen> {
   void _showMessage(String message) {
     if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
   // ------------------------------------------------------------
@@ -124,9 +123,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
       if (!mounted) return;
 
-      _showMessage(
-        'Password reset link sent. Please check your email inbox.',
-      );
+      _showMessage('Password reset link sent. Please check your email inbox.');
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
       _showMessage(_firebaseError(e));
@@ -170,20 +167,14 @@ class _LoginScreenState extends State<LoginScreen> {
     // Only company-approved account roles are allowed.
     final role = (data['role'] ?? '').toString().trim().toLowerCase();
 
-    const allowedRoles = {
-      'admin',
-      'employee',
-      'customer',
-    };
+    const allowedRoles = {'admin', 'employee', 'customer'};
 
     if (!allowedRoles.contains(role)) {
       return 'Your account does not have an authorized role. Please contact your administrator.';
     }
 
     // Update last login information.
-    await doc.reference.set({
-      'lastLoginAt': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
+    await doc.reference.set({'lastLoginAt': FieldValue.serverTimestamp()}, SetOptions(merge: true));
 
     return null;
   }
@@ -198,10 +189,7 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => isLoading = true);
 
     try {
-      final credential = await auth.signInWithEmailAndPassword(
-        email: emailController.text.trim().toLowerCase(),
-        password: passwordController.text,
-      );
+      final credential = await auth.signInWithEmailAndPassword(email: emailController.text.trim().toLowerCase(), password: passwordController.text);
 
       final user = credential.user;
 
@@ -219,12 +207,16 @@ class _LoginScreenState extends State<LoginScreen> {
         _showMessage(accountError);
         return;
       }
-
+      // Save Remember Me preference after successful account verification.
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setBool('rememberMe', rememberMe);
+      } catch (e) {
+        debugPrint('Unable to save Remember Me preference: $e');
+      }
       if (!mounted) return;
 
-      _showMessage(
-        'Login successful! Welcome to Manufacturing Business Management System.',
-      );
+      _showMessage('Login successful! Welcome to Manufacturing Business Management System.');
 
       // Your existing Firebase authentication listener / AppShell
       // should handle navigation after successful login.
@@ -239,9 +231,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
       if (!mounted) return;
 
-      _showMessage(
-        'Unable to verify your account. Please check your connection or contact your administrator.',
-      );
+      _showMessage('Unable to verify your account. Please check your connection or contact your administrator.');
 
       debugPrint('Login error: $e');
     } finally {
@@ -278,13 +268,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(24),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color.fromRGBO(20, 43, 74, 0.10),
-                      blurRadius: 35,
-                      offset: Offset(0, 15),
-                    ),
-                  ],
+                  boxShadow: const [BoxShadow(color: Color.fromRGBO(20, 43, 74, 0.10), blurRadius: 35, offset: Offset(0, 15))],
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: isDesktop
@@ -312,14 +296,7 @@ class _LoginScreenState extends State<LoginScreen> {
       constraints: const BoxConstraints(minHeight: 650),
       padding: const EdgeInsets.all(45),
       decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Color(0xFF102440),
-            Color(0xFF244D79),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        gradient: LinearGradient(colors: [Color(0xFF102440), Color(0xFF244D79)], begin: Alignment.topLeft, end: Alignment.bottomRight),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -336,38 +313,17 @@ class _LoginScreenState extends State<LoginScreen> {
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: Colors.white24),
                 ),
-                child: const Icon(
-                  Icons.factory_outlined,
-                  color: Colors.white,
-                  size: 32,
-                ),
+                child: const Icon(Icons.factory_outlined, color: Colors.white, size: 32),
               ),
               const SizedBox(height: 25),
               const Text(
                 'MANUFACTURING',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 27,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 2,
-                ),
+                style: TextStyle(color: Colors.white, fontSize: 27, fontWeight: FontWeight.bold, letterSpacing: 2),
               ),
               const SizedBox(height: 10),
-              const Text(
-                'Business Management System',
-                style: TextStyle(
-                  color: Colors.white70,
-                  fontSize: 16,
-                ),
-              ),
+              const Text('Business Management System', style: TextStyle(color: Colors.white70, fontSize: 16)),
               const SizedBox(height: 8),
-              const Text(
-                'Manufacturing Operations & Management',
-                style: TextStyle(
-                  color: Colors.white60,
-                  fontSize: 12,
-                ),
-              ),
+              const Text('Manufacturing Operations & Management', style: TextStyle(color: Colors.white60, fontSize: 12)),
             ],
           ),
           Column(
@@ -375,49 +331,22 @@ class _LoginScreenState extends State<LoginScreen> {
             children: [
               const Text(
                 'Manage operations.\nStay connected. Work smarter.',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 30,
-                  height: 1.35,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(color: Colors.white, fontSize: 30, height: 1.35, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 20),
               const Text(
                 'A centralized workspace to manage tasks, '
                 'coordinate communication and monitor daily business activities.',
-                style: TextStyle(
-                  color: Colors.white70,
-                  fontSize: 15,
-                  height: 1.7,
-                ),
+                style: TextStyle(color: Colors.white70, fontSize: 15, height: 1.7),
               ),
               const SizedBox(height: 35),
-              _feature(
-                Icons.dashboard_outlined,
-                'Business Dashboard',
-              ),
-              _feature(
-                Icons.task_alt_rounded,
-                'Task Management',
-              ),
-              _feature(
-                Icons.chat_outlined,
-                'Live Chat & Notifications',
-              ),
-              _feature(
-                Icons.security_outlined,
-                'Secure Account Access',
-              ),
+              _feature(Icons.dashboard_outlined, 'Business Dashboard'),
+              _feature(Icons.task_alt_rounded, 'Task Management'),
+              _feature(Icons.chat_outlined, 'Live Chat & Notifications'),
+              _feature(Icons.security_outlined, 'Secure Account Access'),
             ],
           ),
-          const Text(
-            '© 2026 Manufacturing Business Management System. All rights reserved.',
-            style: TextStyle(
-              color: Colors.white54,
-              fontSize: 11,
-            ),
-          ),
+          const Text('© 2026 Manufacturing Business Management System. All rights reserved.', style: TextStyle(color: Colors.white54, fontSize: 11)),
         ],
       ),
     );
@@ -430,13 +359,7 @@ class _LoginScreenState extends State<LoginScreen> {
         children: [
           Icon(icon, color: Colors.white, size: 21),
           const SizedBox(width: 14),
-          Text(
-            title,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 14,
-            ),
-          ),
+          Text(title, style: const TextStyle(color: Colors.white, fontSize: 14)),
         ],
       ),
     );
@@ -448,10 +371,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Widget _buildLoginForm() {
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 35,
-        vertical: 45,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 35, vertical: 45),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 390),
@@ -462,43 +382,24 @@ class _LoginScreenState extends State<LoginScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (MediaQuery.of(context).size.width < 850) ...[
-                  const Icon(
-                    Icons.factory_outlined,
-                    color: navy,
-                    size: 45,
-                  ),
+                  const Icon(Icons.factory_outlined, color: navy, size: 45),
                   const SizedBox(height: 10),
                   const Text(
                     'MANUFACTURING',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: navy,
-                      fontSize: 23,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.5,
-                    ),
+                    style: TextStyle(color: navy, fontSize: 23, fontWeight: FontWeight.bold, letterSpacing: 1.5),
                   ),
                   const SizedBox(height: 30),
                 ],
 
                 const Text(
                   'Welcome back!',
-                  style: TextStyle(
-                    fontSize: 29,
-                    fontWeight: FontWeight.bold,
-                    color: navy,
-                  ),
+                  style: TextStyle(fontSize: 29, fontWeight: FontWeight.bold, color: navy),
                 ),
 
                 const SizedBox(height: 9),
 
-                const Text(
-                  'Sign in to access your business workspace.',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.black54,
-                  ),
-                ),
+                const Text('Sign in to access your business workspace.', style: TextStyle(fontSize: 14, color: Colors.black54)),
 
                 const SizedBox(height: 35),
 
@@ -508,11 +409,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
                   validator: _validateEmail,
-                  decoration: _inputDecoration(
-                    label: 'Email Address',
-                    hint: 'Enter your registered email address',
-                    icon: Icons.email_outlined,
-                  ),
+                  decoration: _inputDecoration(label: 'Email Address', hint: 'Enter your registered email address', icon: Icons.email_outlined),
                 ),
 
                 const SizedBox(height: 20),
@@ -528,20 +425,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     }
                   },
                   validator: _validatePassword,
-                  decoration: _inputDecoration(
-                    label: 'Password',
-                    hint: 'Enter your password',
-                    icon: Icons.lock_outline,
-                  ).copyWith(
+                  decoration: _inputDecoration(label: 'Password', hint: 'Enter your password', icon: Icons.lock_outline).copyWith(
                     suffixIcon: IconButton(
                       onPressed: () {
                         setState(() {
                           isPasswordVisible = !isPasswordVisible;
                         });
                       },
-                      icon: Icon(
-                        isPasswordVisible ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                      ),
+                      icon: Icon(isPasswordVisible ? Icons.visibility_off_outlined : Icons.visibility_outlined),
                     ),
                   ),
                 ),
@@ -560,20 +451,13 @@ class _LoginScreenState extends State<LoginScreen> {
                         });
                       },
                     ),
-                    const Text(
-                      'Remember me',
-                      style: TextStyle(fontSize: 13),
-                    ),
+                    const Text('Remember me', style: TextStyle(fontSize: 13)),
                     const Spacer(),
                     TextButton(
                       onPressed: isLoading ? null : _forgotPassword,
                       child: const Text(
                         'Forgot Password?',
-                        style: TextStyle(
-                          color: navy,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: TextStyle(color: navy, fontSize: 12, fontWeight: FontWeight.w600),
                       ),
                     ),
                   ],
@@ -590,26 +474,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       backgroundColor: navy,
                       foregroundColor: Colors.white,
                       elevation: 2,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
-                    child: isLoading
-                        ? const SizedBox(
-                            height: 24,
-                            width: 24,
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 2,
-                            ),
-                          )
-                        : const Text(
-                            'Sign In',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+                    child: isLoading ? const SizedBox(height: 24, width: 24, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2)) : const Text('Sign In', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                   ),
                 ),
 
@@ -621,14 +488,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     Expanded(child: Divider()),
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 12),
-                      child: Text(
-                        'SECURE LOGIN',
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: Colors.grey,
-                          letterSpacing: 1.5,
-                        ),
-                      ),
+                      child: Text('SECURE LOGIN', style: TextStyle(fontSize: 11, color: Colors.grey, letterSpacing: 1.5)),
                     ),
                     Expanded(child: Divider()),
                   ],
@@ -639,19 +499,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(
-                      Icons.shield_outlined,
-                      color: Colors.green,
-                      size: 17,
-                    ),
+                    Icon(Icons.shield_outlined, color: Colors.green, size: 17),
                     SizedBox(width: 8),
-                    Text(
-                      'Your business data stays protected',
-                      style: TextStyle(
-                        color: Colors.black54,
-                        fontSize: 12,
-                      ),
-                    ),
+                    Text('Your business data stays protected', style: TextStyle(color: Colors.black54, fontSize: 12)),
                   ],
                 ),
               ],
@@ -666,39 +516,25 @@ class _LoginScreenState extends State<LoginScreen> {
   // INPUT DECORATION
   // ------------------------------------------------------------
 
-  InputDecoration _inputDecoration({
-    required String label,
-    required String hint,
-    required IconData icon,
-  }) {
+  InputDecoration _inputDecoration({required String label, required String hint, required IconData icon}) {
     return InputDecoration(
       labelText: label,
       hintText: hint,
       prefixIcon: Icon(icon, color: navy),
       filled: true,
       fillColor: const Color(0xFFF8F9FC),
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 18,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(
-          color: Color(0xFFE1E5EC),
-        ),
+        borderSide: const BorderSide(color: Color(0xFFE1E5EC)),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(
-          color: Color(0xFFE1E5EC),
-        ),
+        borderSide: const BorderSide(color: Color(0xFFE1E5EC)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(
-          color: navy,
-          width: 1.5,
-        ),
+        borderSide: const BorderSide(color: navy, width: 1.5),
       ),
     );
   }
