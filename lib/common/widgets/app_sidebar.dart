@@ -73,6 +73,8 @@ class AppSidebar extends StatelessWidget {
           _menuItem(icon: Icons.people_alt, title: 'Customer Management'),
 
           _menuItem(icon: Icons.local_shipping_outlined, title: 'Supplier Management'),
+
+          _menuItem(icon: Icons.shopping_cart_outlined, title: 'Purchase Management'),
           // Tasks
           _menuItem(icon: Icons.task_alt_outlined, title: 'Tasks'),
 

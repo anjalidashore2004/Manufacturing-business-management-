@@ -13,6 +13,7 @@ import '../features/employees/employee_screen.dart';
 import '../features/production_inventory/screens/item_management_screen.dart';
 import '../features/production_inventory/screens/customer_management_screen.dart';
 import '../features/production_inventory/screens/supplier_management_screen.dart';
+import '../features/production_inventory/screens/purchase_management_screen.dart';
 import '../common/widgets/app_sidebar.dart';
 import '../common/widgets/app_topbar.dart';
 import '../core/services/notification_service.dart';
@@ -39,10 +40,10 @@ class _AppShellState extends State<AppShell> {
 
   List<String> get navigationMenus {
     if (isAdmin) {
-      return ['Dashboard', 'Item Management', 'Customer Management', 'Supplier Management', 'Tasks', 'Live Chat', 'Report', 'Employee', 'Notifications'];
+      return ['Dashboard', 'Item Management', 'Customer Management', 'Supplier Management', 'Purchase Management', 'Tasks', 'Live Chat', 'Report', 'Employee', 'Notifications'];
     }
 
-    return ['Dashboard', 'Item Management', 'Customer Management', 'Supplier Management', 'Tasks', 'Live Chat', 'Notifications'];
+    return ['Dashboard', 'Item Management', 'Customer Management', 'Supplier Management', 'Purchase Management', 'Tasks', 'Live Chat', 'Notifications'];
   }
 
   @override
@@ -206,6 +207,9 @@ class _AppShellState extends State<AppShell> {
       case 'Supplier Management':
         return const SupplierManagementScreen();
 
+      case 'Purchase Management':
+        return const PurchaseManagementScreen();
+
       case 'Tasks':
         return const TaskScreen();
 
@@ -249,6 +253,9 @@ class _AppShellState extends State<AppShell> {
       case 'Supplier Management':
         return Icons.local_shipping_outlined;
 
+      case 'Purchase Management':
+        return Icons.shopping_cart_outlined;
+
       case 'Tasks':
         return Icons.task_alt_outlined;
       case 'Live Chat':
@@ -276,6 +283,9 @@ class _AppShellState extends State<AppShell> {
 
       case 'Supplier Management':
         return Icons.local_shipping;
+
+      case 'Purchase Management':
+        return Icons.shopping_cart_outlined;
 
       case 'Tasks':
         return Icons.task_alt;
