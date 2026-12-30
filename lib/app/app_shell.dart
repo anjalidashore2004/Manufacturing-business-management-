@@ -11,6 +11,8 @@ import '../features/dashboard/dashboard_screen.dart';
 import '../features/notifications/notification_screen.dart';
 import '../features/employees/employee_screen.dart';
 import '../features/production_inventory/screens/item_management_screen.dart';
+import '../features/production_inventory/screens/customer_management_screen.dart';
+import '../features/production_inventory/screens/supplier_management_screen.dart';
 import '../common/widgets/app_sidebar.dart';
 import '../common/widgets/app_topbar.dart';
 import '../core/services/notification_service.dart';
@@ -18,10 +20,7 @@ import '../core/services/notification_service.dart';
 class AppShell extends StatefulWidget {
   final String role;
 
-  const AppShell({
-    super.key,
-    required this.role,
-  });
+  const AppShell({super.key, required this.role});
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -40,24 +39,10 @@ class _AppShellState extends State<AppShell> {
 
   List<String> get navigationMenus {
     if (isAdmin) {
-      return [
-        'Dashboard',
-        'Item Management',
-        'Tasks',
-        'Live Chat',
-        'Report',
-        'Employee',
-        'Notifications',
-      ];
+      return ['Dashboard', 'Item Management', 'Customer Management', 'Supplier Management', 'Tasks', 'Live Chat', 'Report', 'Employee', 'Notifications'];
     }
 
-    return [
-      'Dashboard',
-      'Item Management',
-      'Tasks',
-      'Live Chat',
-      'Notifications',
-    ];
+    return ['Dashboard', 'Item Management', 'Customer Management', 'Supplier Management', 'Tasks', 'Live Chat', 'Notifications'];
   }
 
   @override
@@ -66,9 +51,7 @@ class _AppShellState extends State<AppShell> {
 
     _listenForNotifications();
 
-    unawaited(
-      NotificationService.instance.initializeForCurrentUser(),
-    );
+    unawaited(NotificationService.instance.initializeForCurrentUser());
   }
 
   void _listenForNotifications() {
@@ -79,65 +62,65 @@ class _AppShellState extends State<AppShell> {
     _notificationSubscription?.cancel();
     _firstNotificationSnapshot = true;
 
-    _notificationSubscription = FirebaseFirestore.instance.collection('users').doc(user.uid).collection('notifications').where('isRead', isEqualTo: false).snapshots().listen(
-      (snapshot) {
-        if (_firstNotificationSnapshot) {
-          _firstNotificationSnapshot = false;
-          return;
-        }
+    _notificationSubscription = FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .collection('notifications')
+        .where('isRead', isEqualTo: false)
+        .snapshots()
+        .listen(
+          (snapshot) {
+            if (_firstNotificationSnapshot) {
+              _firstNotificationSnapshot = false;
+              return;
+            }
 
-        for (final change in snapshot.docChanges) {
-          if (change.type != DocumentChangeType.added || !mounted) {
-            continue;
-          }
+            for (final change in snapshot.docChanges) {
+              if (change.type != DocumentChangeType.added || !mounted) {
+                continue;
+              }
 
-          final notification = change.doc.data();
+              final notification = change.doc.data();
 
-          // ChatScreen handles chat message popups.
-          if (notification?['type'] == 'chat_message') {
-            continue;
-          }
+              // ChatScreen handles chat message popups.
+              if (notification?['type'] == 'chat_message') {
+                continue;
+              }
 
-          final title = notification?['title']?.toString() ?? 'Notification';
+              final title = notification?['title']?.toString() ?? 'Notification';
 
-          final message = notification?['message']?.toString() ?? '';
+              final message = notification?['message']?.toString() ?? '';
 
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
+                      ),
+                      if (message.isNotEmpty) ...[const SizedBox(height: 4), Text(message)],
+                    ],
                   ),
-                  if (message.isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    Text(message),
-                  ],
-                ],
-              ),
-              duration: const Duration(seconds: 5),
-              behavior: SnackBarBehavior.floating,
-              action: SnackBarAction(
-                label: 'VIEW',
-                textColor: Colors.white,
-                onPressed: () {
-                  _onMenuSelected('Notifications');
-                },
-              ),
-            ),
-          );
-        }
-      },
-      onError: (error) {
-        debugPrint('Notification listener error: $error');
-      },
-    );
+                  duration: const Duration(seconds: 5),
+                  behavior: SnackBarBehavior.floating,
+                  action: SnackBarAction(
+                    label: 'VIEW',
+                    textColor: Colors.white,
+                    onPressed: () {
+                      _onMenuSelected('Notifications');
+                    },
+                  ),
+                ),
+              );
+            }
+          },
+          onError: (error) {
+            debugPrint('Notification listener error: $error');
+          },
+        );
   }
 
   @override
@@ -187,10 +170,7 @@ class _AppShellState extends State<AppShell> {
               child: const Text('Cancel'),
             ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red,
-                foregroundColor: Colors.white,
-              ),
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
               onPressed: () {
                 Navigator.pop(dialogContext, true);
               },
@@ -208,12 +188,7 @@ class _AppShellState extends State<AppShell> {
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Logout failed: $e'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Logout failed: $e'), backgroundColor: Colors.red));
     }
   }
 
@@ -225,6 +200,12 @@ class _AppShellState extends State<AppShell> {
       case 'Item Management':
         return const ItemManagementScreen();
 
+      case 'Customer Management':
+        return const CustomerManagementScreen();
+
+      case 'Supplier Management':
+        return const SupplierManagementScreen();
+
       case 'Tasks':
         return const TaskScreen();
 
@@ -232,9 +213,7 @@ class _AppShellState extends State<AppShell> {
         return const ChatScreen();
 
       case 'Notifications':
-        return NotificationScreen(
-          onNavigate: _onMenuSelected,
-        );
+        return NotificationScreen(onNavigate: _onMenuSelected);
 
       case 'Report':
         if (isAdmin) {
@@ -249,9 +228,7 @@ class _AppShellState extends State<AppShell> {
         break;
     }
 
-    return const Center(
-      child: Text('Page not available'),
-    );
+    return const Center(child: Text('Page not available'));
   }
 
   int _getBottomIndex() {
@@ -265,6 +242,13 @@ class _AppShellState extends State<AppShell> {
         return Icons.dashboard_outlined;
       case 'Item Management':
         return Icons.inventory_2_outlined;
+
+      case 'Customer Management':
+        return Icons.people_alt;
+
+      case 'Supplier Management':
+        return Icons.local_shipping_outlined;
+
       case 'Tasks':
         return Icons.task_alt_outlined;
       case 'Live Chat':
@@ -286,6 +270,13 @@ class _AppShellState extends State<AppShell> {
         return Icons.dashboard;
       case 'Item Management':
         return Icons.inventory_2;
+
+      case 'Customer Management':
+        return Icons.people_alt;
+
+      case 'Supplier Management':
+        return Icons.local_shipping;
+
       case 'Tasks':
         return Icons.task_alt;
       case 'Live Chat':
@@ -313,20 +304,11 @@ class _AppShellState extends State<AppShell> {
               ? null
               : Drawer(
                   width: 250,
-                  child: AppSidebar(
-                    selectedMenu: selectedMenu,
-                    onMenuSelected: _onMenuSelected,
-                    isAdmin: isAdmin,
-                  ),
+                  child: AppSidebar(selectedMenu: selectedMenu, onMenuSelected: _onMenuSelected, isAdmin: isAdmin),
                 ),
           body: Row(
             children: [
-              if (isDesktop)
-                AppSidebar(
-                  selectedMenu: selectedMenu,
-                  onMenuSelected: _onMenuSelected,
-                  isAdmin: isAdmin,
-                ),
+              if (isDesktop) AppSidebar(selectedMenu: selectedMenu, onMenuSelected: _onMenuSelected, isAdmin: isAdmin),
               Expanded(
                 child: Column(
                   children: [
@@ -341,9 +323,7 @@ class _AppShellState extends State<AppShell> {
                         _onMenuSelected('Notifications');
                       },
                     ),
-                    Expanded(
-                      child: _buildPage(),
-                    ),
+                    Expanded(child: _buildPage()),
                   ],
                 ),
               ),
@@ -358,11 +338,7 @@ class _AppShellState extends State<AppShell> {
                     _onMenuSelected(navigationMenus[index]);
                   },
                   items: navigationMenus.map((menu) {
-                    return BottomNavigationBarItem(
-                      icon: Icon(_menuIcon(menu)),
-                      activeIcon: Icon(_activeMenuIcon(menu)),
-                      label: menu,
-                    );
+                    return BottomNavigationBarItem(icon: Icon(_menuIcon(menu)), activeIcon: Icon(_activeMenuIcon(menu)), label: menu);
                   }).toList(),
                 ),
         );

@@ -143,13 +143,8 @@ class _CustomerManagementScreenState extends State<CustomerManagementScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Customer Management', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 5),
-                    Text('Manage your business customers.', style: TextStyle(color: Colors.grey.shade600)),
-                    const SizedBox(height: 18),
-
                     // Summary cards
-                    Row(children: [_summaryCard('Total Customers', customers.length, Icons.people_outline, Colors.blue), _summaryCard('Active', activeCount, Icons.check_circle_outline, Colors.green), _summaryCard('Inactive', inactiveCount, Icons.pause_circle_outline, Colors.orange)]),
+                    Row(children: [_summaryCard('Total Customers', customers.length, Icons.people_outline, Colors.indigo), _summaryCard('Active', activeCount, Icons.check_circle_outline, Colors.green), _summaryCard('Inactive', inactiveCount, Icons.pause_circle_outline, Colors.orange)]),
 
                     const SizedBox(height: 18),
 

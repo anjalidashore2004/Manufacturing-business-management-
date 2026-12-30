@@ -143,11 +143,6 @@ class _SupplierManagementScreenState extends State<SupplierManagementScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Supplier Management', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 5),
-                    Text('Manage your raw material suppliers.', style: TextStyle(color: Colors.grey.shade600)),
-                    const SizedBox(height: 18),
-
                     // Summary cards
                     Row(children: [_summaryCard('Total Suppliers', suppliers.length, Icons.business, Colors.blue), _summaryCard('Active', activeCount, Icons.check_circle_outline, Colors.green), _summaryCard('Inactive', inactiveCount, Icons.pause_circle_outline, Colors.orange)]),
 
