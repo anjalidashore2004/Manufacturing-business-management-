@@ -8,124 +8,98 @@ class AppSidebar extends StatelessWidget {
   final bool isAdmin;
   const AppSidebar({super.key, required this.selectedMenu, required this.onMenuSelected, required this.isAdmin});
 
+  static const Color _amber = Color(0xFFF2B233);
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 250,
+    return Material(
       color: AppConstants.primaryColor,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Branding
-          Container(
-            height: 90,
-            padding: const EdgeInsets.symmetric(horizontal: 18),
-            child: Row(
-              children: [
-                Container(
-                  height: 42,
-                  width: 42,
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
-                  child: const Icon(Icons.factory_outlined, color: AppConstants.primaryColor, size: 27),
-                ),
-                const SizedBox(width: 12),
-                const Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'MANUFACTURING',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 0.7),
+      child: SizedBox(
+        width: 250,
+        child: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                height: 72,
+                child: Row(
+                  children: [
+                    const SizedBox(width: 18),
+                    Container(
+                      height: 40,
+                      width: 40,
+                      decoration: BoxDecoration(color: _amber, borderRadius: BorderRadius.circular(10)),
+                      child: const Icon(Icons.factory_outlined, color: AppConstants.primaryColor, size: 24),
+                    ),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Manufacturing',
+                            style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
+                          ),
+                          Text('Business management', style: TextStyle(color: Colors.white60, fontSize: 11)),
+                        ],
                       ),
-                      SizedBox(height: 4),
-                      Text(
-                        'BUSINESS MANAGEMENT',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: Colors.white70, fontSize: 9, letterSpacing: 0.5),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              const Divider(color: Colors.white12, height: 1),
+              // Scrolls on short screens instead of overflowing.
+              Expanded(
+                child: ListView(padding: const EdgeInsets.symmetric(vertical: 12), children: [_menuItem(Icons.dashboard_outlined, 'Dashboard'), _group('Operations'), _menuItem(Icons.inventory_2_outlined, 'Item Management'), _menuItem(Icons.people_alt_outlined, 'Customer Management'), _menuItem(Icons.local_shipping_outlined, 'Supplier Management'), _menuItem(Icons.shopping_cart_outlined, 'Purchase Management'), _group('Team'), _menuItem(Icons.task_alt_outlined, 'Tasks'), _menuItem(Icons.chat_outlined, 'Live Chat'), if (isAdmin) _menuItem(Icons.bar_chart_outlined, 'Report'), if (isAdmin) _menuItem(Icons.badge_outlined, 'Employee'), _menuItem(Icons.notifications_outlined, 'Notifications')]),
+              ),
+              const Divider(color: Colors.white12, height: 1),
+              const SizedBox(height: 8),
+              _menuItem(Icons.logout_outlined, 'Logout'),
+              const SizedBox(height: 8),
+            ],
           ),
-
-          const Divider(color: Colors.white24, height: 1),
-
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 24, 16, 10),
-            child: Text(
-              'WORKSPACE',
-              style: TextStyle(color: Colors.white54, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 1),
-            ),
-          ),
-
-          // Dashboard
-          _menuItem(icon: Icons.dashboard_outlined, title: 'Dashboard'),
-
-          // Item Management - Admin and Employee
-          _menuItem(icon: Icons.inventory_2_outlined, title: 'Item Management'),
-
-          _menuItem(icon: Icons.people_alt, title: 'Customer Management'),
-
-          _menuItem(icon: Icons.local_shipping_outlined, title: 'Supplier Management'),
-
-          _menuItem(icon: Icons.shopping_cart_outlined, title: 'Purchase Management'),
-          // Tasks
-          _menuItem(icon: Icons.task_alt_outlined, title: 'Tasks'),
-
-          // Live Chat
-          _menuItem(icon: Icons.chat_outlined, title: 'Live Chat'),
-
-          // Reports
-          if (isAdmin) _menuItem(icon: Icons.report_outlined, title: 'Report'),
-
-          // Employee Management
-          if (isAdmin) _menuItem(icon: Icons.people_alt_outlined, title: 'Employee'),
-
-          _menuItem(icon: Icons.notifications_outlined, title: 'Notifications'),
-          const Spacer(),
-
-          const Divider(color: Colors.white24),
-
-          // Logout
-          _menuItem(icon: Icons.logout_outlined, title: 'Logout'),
-
-          const SizedBox(height: 15),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _menuItem({required IconData icon, required String title}) {
-    final bool isSelected = selectedMenu == title;
+  Widget _group(String label) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(26, 18, 16, 6),
+      child: Text(
+        label,
+        style: const TextStyle(color: Colors.white54, fontSize: 12, fontWeight: FontWeight.w600),
+      ),
+    );
+  }
+
+  Widget _menuItem(IconData icon, String title) {
+    final isSelected = selectedMenu == title;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       child: Material(
-        color: isSelected ? Colors.white : Colors.transparent,
+        color: isSelected ? Colors.white.withValues(alpha: 0.12) : Colors.transparent,
         borderRadius: BorderRadius.circular(8),
         child: InkWell(
           borderRadius: BorderRadius.circular(8),
           onTap: () => onMenuSelected(title),
           child: SizedBox(
-            height: 46,
+            height: 44,
             child: Row(
               children: [
-                const SizedBox(width: 14),
-                Icon(icon, color: isSelected ? AppConstants.primaryColor : Colors.white, size: 21),
-                const SizedBox(width: 14),
+                Container(width: 3, height: 22, color: isSelected ? _amber : Colors.transparent),
+                const SizedBox(width: 11),
+                Icon(icon, color: isSelected ? _amber : Colors.white70, size: 20),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     title,
-                    style: TextStyle(color: isSelected ? AppConstants.primaryColor : Colors.white, fontSize: 14, fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400),
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: isSelected ? Colors.white : Colors.white70, fontSize: 14, fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500),
                   ),
                 ),
-                const SizedBox(width: 10),
               ],
             ),
           ),

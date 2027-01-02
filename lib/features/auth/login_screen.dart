@@ -247,42 +247,51 @@ class _LoginScreenState extends State<LoginScreen> {
     passwordController.dispose();
     super.dispose();
   }
-
-  // ------------------------------------------------------------
   // MAIN SCREEN
   // ------------------------------------------------------------
+
+  static const Color _ink = Color(0xFF0E2038);
+  static const Color _amber = Color(0xFFF2B233);
+  static const Color _muted = Color(0xFF5F6B7A);
+  static const Color _line = Color(0xFFD8DEE7);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: background,
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final isDesktop = constraints.maxWidth >= 850;
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isDesktop = constraints.maxWidth >= 850;
 
-          return Center(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.all(isDesktop ? 35 : 20),
-              child: Container(
-                constraints: const BoxConstraints(maxWidth: 1100),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
-                  boxShadow: const [BoxShadow(color: Color.fromRGBO(20, 43, 74, 0.10), blurRadius: 35, offset: Offset(0, 15))],
+            return Center(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.all(isDesktop ? 32 : 16),
+                child: Container(
+                  constraints: BoxConstraints(maxWidth: isDesktop ? 1080 : 480),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: _line),
+                    boxShadow: const [BoxShadow(color: Color.fromRGBO(14, 32, 56, 0.12), blurRadius: 48, offset: Offset(0, 20))],
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: isDesktop
+                      ? IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Expanded(flex: 11, child: _buildBrandPanel()),
+                              Expanded(flex: 10, child: _buildLoginForm()),
+                            ],
+                          ),
+                        )
+                      : _buildLoginForm(),
                 ),
-                clipBehavior: Clip.antiAlias,
-                child: isDesktop
-                    ? Row(
-                        children: [
-                          Expanded(child: _buildBrandPanel()),
-                          Expanded(child: _buildLoginForm()),
-                        ],
-                      )
-                    : _buildLoginForm(),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
@@ -293,73 +302,88 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Widget _buildBrandPanel() {
     return Container(
-      constraints: const BoxConstraints(minHeight: 650),
-      padding: const EdgeInsets.all(45),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(colors: [Color(0xFF102440), Color(0xFF244D79)], begin: Alignment.topLeft, end: Alignment.bottomRight),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Column(
+      constraints: const BoxConstraints(minHeight: 660),
+      color: _ink,
+      child: CustomPaint(
+        painter: const _BlueprintPainter(),
+        child: Padding(
+          padding: const EdgeInsets.all(48),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                height: 60,
-                width: 60,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.white24),
+              Row(
+                children: [
+                  _logo(),
+                  const SizedBox(width: 14),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Manufacturing',
+                          style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
+                        ),
+                        Text('Business Management System', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 40),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Manage operations.\nStay connected.\nWork smarter.',
+                      style: TextStyle(color: Colors.white, fontSize: 36, height: 1.2, fontWeight: FontWeight.w800, letterSpacing: -0.5),
+                    ),
+                    const SizedBox(height: 18),
+                    Container(width: 56, height: 4, color: _amber),
+                    const SizedBox(height: 18),
+                    const Text('A centralized workspace to manage tasks, coordinate communication and monitor daily business activities.', style: TextStyle(color: Colors.white70, fontSize: 15, height: 1.6)),
+                    const SizedBox(height: 32),
+                    _feature(Icons.dashboard_outlined, 'Business Dashboard'),
+                    _feature(Icons.task_alt_rounded, 'Task Management'),
+                    _feature(Icons.chat_outlined, 'Live Chat & Notifications'),
+                    _feature(Icons.security_outlined, 'Secure Account Access'),
+                  ],
                 ),
-                child: const Icon(Icons.factory_outlined, color: Colors.white, size: 32),
               ),
-              const SizedBox(height: 25),
-              const Text(
-                'MANUFACTURING',
-                style: TextStyle(color: Colors.white, fontSize: 27, fontWeight: FontWeight.bold, letterSpacing: 2),
-              ),
-              const SizedBox(height: 10),
-              const Text('Business Management System', style: TextStyle(color: Colors.white70, fontSize: 16)),
-              const SizedBox(height: 8),
-              const Text('Manufacturing Operations & Management', style: TextStyle(color: Colors.white60, fontSize: 12)),
+              Text('© ${DateTime.now().year} Manufacturing Business Management System. All rights reserved.', style: const TextStyle(color: Colors.white54, fontSize: 11)),
             ],
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Manage operations.\nStay connected. Work smarter.',
-                style: TextStyle(color: Colors.white, fontSize: 30, height: 1.35, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 20),
-              const Text(
-                'A centralized workspace to manage tasks, '
-                'coordinate communication and monitor daily business activities.',
-                style: TextStyle(color: Colors.white70, fontSize: 15, height: 1.7),
-              ),
-              const SizedBox(height: 35),
-              _feature(Icons.dashboard_outlined, 'Business Dashboard'),
-              _feature(Icons.task_alt_rounded, 'Task Management'),
-              _feature(Icons.chat_outlined, 'Live Chat & Notifications'),
-              _feature(Icons.security_outlined, 'Secure Account Access'),
-            ],
-          ),
-          const Text('© 2026 Manufacturing Business Management System. All rights reserved.', style: TextStyle(color: Colors.white54, fontSize: 11)),
-        ],
+        ),
       ),
     );
   }
 
+  Widget _logo() {
+    return Container(
+      height: 52,
+      width: 52,
+      decoration: BoxDecoration(color: _amber, borderRadius: BorderRadius.circular(12)),
+      child: const Icon(Icons.factory_outlined, color: _ink, size: 30),
+    );
+  }
+
   Widget _feature(IconData icon, String title) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 13),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: Colors.white12)),
+      ),
       child: Row(
         children: [
-          Icon(icon, color: Colors.white, size: 21),
+          Icon(icon, color: _amber, size: 20),
           const SizedBox(width: 14),
-          Text(title, style: const TextStyle(color: Colors.white, fontSize: 14)),
+          Expanded(
+            child: Text(
+              title,
+              style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
+            ),
+          ),
         ],
       ),
     );
@@ -370,8 +394,10 @@ class _LoginScreenState extends State<LoginScreen> {
   // ------------------------------------------------------------
 
   Widget _buildLoginForm() {
+    final isCompact = MediaQuery.of(context).size.width < 850;
+
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 35, vertical: 45),
+      padding: EdgeInsets.symmetric(horizontal: isCompact ? 24 : 48, vertical: isCompact ? 32 : 48),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 390),
@@ -381,27 +407,22 @@ class _LoginScreenState extends State<LoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (MediaQuery.of(context).size.width < 850) ...[
-                  const Icon(Icons.factory_outlined, color: navy, size: 45),
-                  const SizedBox(height: 10),
+                if (isCompact) ...[
+                  Align(alignment: Alignment.centerLeft, child: _logo()),
+                  const SizedBox(height: 14),
                   const Text(
-                    'MANUFACTURING',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: navy, fontSize: 23, fontWeight: FontWeight.bold, letterSpacing: 1.5),
+                    'Manufacturing Business Management System',
+                    style: TextStyle(color: _muted, fontSize: 13, fontWeight: FontWeight.w600),
                   ),
-                  const SizedBox(height: 30),
+                  const SizedBox(height: 28),
                 ],
-
                 const Text(
-                  'Welcome back!',
-                  style: TextStyle(fontSize: 29, fontWeight: FontWeight.bold, color: navy),
+                  'Welcome back',
+                  style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: _ink, letterSpacing: -0.5),
                 ),
-
-                const SizedBox(height: 9),
-
-                const Text('Sign in to access your business workspace.', style: TextStyle(fontSize: 14, color: Colors.black54)),
-
-                const SizedBox(height: 35),
+                const SizedBox(height: 8),
+                const Text('Sign in to access your business workspace.', style: TextStyle(fontSize: 14, color: _muted)),
+                const SizedBox(height: 32),
 
                 // EMAIL FIELD
                 TextFormField(
@@ -409,10 +430,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
                   validator: _validateEmail,
-                  decoration: _inputDecoration(label: 'Email Address', hint: 'Enter your registered email address', icon: Icons.email_outlined),
+                  decoration: _inputDecoration(label: 'Email address', hint: 'Enter your registered email address', icon: Icons.email_outlined),
                 ),
-
-                const SizedBox(height: 20),
+                const SizedBox(height: 18),
 
                 // PASSWORD FIELD
                 TextFormField(
@@ -427,43 +447,48 @@ class _LoginScreenState extends State<LoginScreen> {
                   validator: _validatePassword,
                   decoration: _inputDecoration(label: 'Password', hint: 'Enter your password', icon: Icons.lock_outline).copyWith(
                     suffixIcon: IconButton(
+                      tooltip: isPasswordVisible ? 'Hide password' : 'Show password',
                       onPressed: () {
                         setState(() {
                           isPasswordVisible = !isPasswordVisible;
                         });
                       },
-                      icon: Icon(isPasswordVisible ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+                      icon: Icon(isPasswordVisible ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: _muted),
                     ),
                   ),
                 ),
-
-                // REMEMBER ME AND FORGOT PASSWORD
                 const SizedBox(height: 10),
 
-                Row(
+                // REMEMBER ME AND FORGOT PASSWORD
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Checkbox(
-                      value: rememberMe,
-                      activeColor: navy,
-                      onChanged: (value) {
-                        setState(() {
-                          rememberMe = value ?? false;
-                        });
-                      },
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Checkbox(
+                          value: rememberMe,
+                          activeColor: navy,
+                          onChanged: (value) {
+                            setState(() {
+                              rememberMe = value ?? false;
+                            });
+                          },
+                        ),
+                        const Text('Remember me', style: TextStyle(fontSize: 13, color: _ink)),
+                      ],
                     ),
-                    const Text('Remember me', style: TextStyle(fontSize: 13)),
-                    const Spacer(),
                     TextButton(
                       onPressed: isLoading ? null : _forgotPassword,
                       child: const Text(
-                        'Forgot Password?',
-                        style: TextStyle(color: navy, fontSize: 12, fontWeight: FontWeight.w600),
+                        'Forgot password?',
+                        style: TextStyle(color: navy, fontSize: 13, fontWeight: FontWeight.w700),
                       ),
                     ),
                   ],
                 ),
-
-                const SizedBox(height: 22),
+                const SizedBox(height: 20),
 
                 // SIGN IN BUTTON
                 SizedBox(
@@ -473,35 +498,26 @@ class _LoginScreenState extends State<LoginScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: navy,
                       foregroundColor: Colors.white,
-                      elevation: 2,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      disabledBackgroundColor: navy.withValues(alpha: 0.65),
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     ),
-                    child: isLoading ? const SizedBox(height: 24, width: 24, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2)) : const Text('Sign In', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                    child: isLoading ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5)) : const Text('Sign in', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                   ),
                 ),
-
                 const SizedBox(height: 28),
+                const Divider(color: _line),
+                const SizedBox(height: 16),
 
                 // SECURE LOGIN FOOTER
                 const Row(
-                  children: [
-                    Expanded(child: Divider()),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 12),
-                      child: Text('SECURE LOGIN', style: TextStyle(fontSize: 11, color: Colors.grey, letterSpacing: 1.5)),
-                    ),
-                    Expanded(child: Divider()),
-                  ],
-                ),
-
-                const SizedBox(height: 20),
-
-                const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.shield_outlined, color: Colors.green, size: 17),
+                    Icon(Icons.shield_outlined, color: Color(0xFF2E7D4F), size: 17),
                     SizedBox(width: 8),
-                    Text('Your business data stays protected', style: TextStyle(color: Colors.black54, fontSize: 12)),
+                    Flexible(
+                      child: Text('Your business data stays protected', style: TextStyle(color: _muted, fontSize: 12)),
+                    ),
                   ],
                 ),
               ],
@@ -517,25 +533,45 @@ class _LoginScreenState extends State<LoginScreen> {
   // ------------------------------------------------------------
 
   InputDecoration _inputDecoration({required String label, required String hint, required IconData icon}) {
+    OutlineInputBorder outline(Color color, [double width = 1]) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: BorderSide(color: color, width: width),
+    );
+    const error = Color(0xFFB3261E);
+
     return InputDecoration(
       labelText: label,
       hintText: hint,
-      prefixIcon: Icon(icon, color: navy),
+      prefixIcon: Icon(icon, color: _muted, size: 21),
       filled: true,
-      fillColor: const Color(0xFFF8F9FC),
+      fillColor: const Color(0xFFF7F9FC),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFE1E5EC)),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFE1E5EC)),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: navy, width: 1.5),
-      ),
+      border: outline(_line),
+      enabledBorder: outline(_line),
+      focusedBorder: outline(navy, 2),
+      errorBorder: outline(error),
+      focusedErrorBorder: outline(error, 2),
     );
   }
+}
+
+// Faint engineering-drawing grid behind the brand panel.
+class _BlueprintPainter extends CustomPainter {
+  const _BlueprintPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final minor = Paint()..color = const Color(0x0DFFFFFF);
+    final major = Paint()..color = const Color(0x1AFFFFFF);
+
+    for (var i = 0; i * 24.0 <= size.width; i++) {
+      canvas.drawLine(Offset(i * 24.0, 0), Offset(i * 24.0, size.height), i % 5 == 0 ? major : minor);
+    }
+    for (var i = 0; i * 24.0 <= size.height; i++) {
+      canvas.drawLine(Offset(0, i * 24.0), Offset(size.width, i * 24.0), i % 5 == 0 ? major : minor);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

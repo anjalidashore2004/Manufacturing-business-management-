@@ -7,10 +7,7 @@ import '../../core/constants/app_constants.dart';
 class DashboardScreen extends StatelessWidget {
   final String role;
 
-  const DashboardScreen({
-    super.key,
-    required this.role,
-  });
+  const DashboardScreen({super.key, required this.role});
 
   bool get isAdmin => role == 'admin';
 
@@ -26,9 +23,7 @@ class DashboardScreen extends StatelessWidget {
     final userName = user?.displayName?.trim().isNotEmpty == true ? user!.displayName! : (user?.email?.split('@').first ?? 'User');
 
     if (userId == null) {
-      return const Center(
-        child: Text('Please login to view dashboard.'),
-      );
+      return const Center(child: Text('Please login to view dashboard.'));
     }
 
     return Container(
@@ -38,22 +33,13 @@ class DashboardScreen extends StatelessWidget {
           final isMobile = constraints.maxWidth < 600;
 
           return SingleChildScrollView(
-            padding: EdgeInsets.symmetric(
-              horizontal: isMobile ? 14 : 28,
-              vertical: isMobile ? 16 : 24,
-            ),
+            padding: EdgeInsets.symmetric(horizontal: isMobile ? 14 : 28, vertical: isMobile ? 16 : 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildWelcomeSection(userName),
                 const SizedBox(height: 28),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    _sectionTitle('Task Overview'),
-                    _liveIndicator(),
-                  ],
-                ),
+                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [_sectionTitle('Task Overview'), _liveIndicator()]),
                 const SizedBox(height: 16),
                 StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
                   stream: isAdmin ? FirebaseFirestore.instance.collection('tasks').snapshots() : FirebaseFirestore.instance.collection('tasks').where('assignedTo', isEqualTo: userId).snapshots(),
@@ -63,12 +49,7 @@ class DashboardScreen extends StatelessWidget {
                     }
 
                     if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const SizedBox(
-                        height: 180,
-                        child: Center(
-                          child: CircularProgressIndicator(),
-                        ),
-                      );
+                      return const SizedBox(height: 180, child: Center(child: CircularProgressIndicator()));
                     }
 
                     final tasks = snapshot.data?.docs ?? [];
@@ -97,8 +78,8 @@ class DashboardScreen extends StatelessWidget {
                             final columns = width >= 1050
                                 ? 4
                                 : width >= 600
-                                    ? 2
-                                    : 1;
+                                ? 2
+                                : 1;
 
                             final cardWidth = (width - (columns - 1) * 14) / columns;
 
@@ -108,43 +89,19 @@ class DashboardScreen extends StatelessWidget {
                               children: [
                                 SizedBox(
                                   width: cardWidth,
-                                  child: _SummaryCard(
-                                    title: isAdmin ? 'Total Tasks' : 'Total Assigned',
-                                    value: totalTasks.toString(),
-                                    icon: Icons.assignment_outlined,
-                                    color: const Color(0xFF3975D7),
-                                    backgroundColor: const Color(0xFFEDF3FF),
-                                  ),
+                                  child: _SummaryCard(title: isAdmin ? 'Total Tasks' : 'Total Assigned', value: totalTasks.toString(), icon: Icons.assignment_outlined, color: const Color(0xFF3975D7), backgroundColor: const Color(0xFFEDF3FF)),
                                 ),
                                 SizedBox(
                                   width: cardWidth,
-                                  child: _SummaryCard(
-                                    title: 'Pending Tasks',
-                                    value: pendingTasks.toString(),
-                                    icon: Icons.schedule_outlined,
-                                    color: const Color(0xFFE59A2F),
-                                    backgroundColor: const Color(0xFFFFF6E8),
-                                  ),
+                                  child: _SummaryCard(title: 'Pending Tasks', value: pendingTasks.toString(), icon: Icons.schedule_outlined, color: const Color(0xFFE59A2F), backgroundColor: const Color(0xFFFFF6E8)),
                                 ),
                                 SizedBox(
                                   width: cardWidth,
-                                  child: _SummaryCard(
-                                    title: 'In Progress',
-                                    value: inProgressTasks.toString(),
-                                    icon: Icons.autorenew,
-                                    color: const Color(0xFF895BC6),
-                                    backgroundColor: const Color(0xFFF4EEFC),
-                                  ),
+                                  child: _SummaryCard(title: 'In Progress', value: inProgressTasks.toString(), icon: Icons.autorenew, color: const Color(0xFF895BC6), backgroundColor: const Color(0xFFF4EEFC)),
                                 ),
                                 SizedBox(
                                   width: cardWidth,
-                                  child: _SummaryCard(
-                                    title: 'Completed',
-                                    value: completedTasks.toString(),
-                                    icon: Icons.check_circle_outline,
-                                    color: const Color(0xFF24966A),
-                                    backgroundColor: const Color(0xFFEAF7F0),
-                                  ),
+                                  child: _SummaryCard(title: 'Completed', value: completedTasks.toString(), icon: Icons.check_circle_outline, color: const Color(0xFF24966A), backgroundColor: const Color(0xFFEAF7F0)),
                                 ),
                               ],
                             );
@@ -155,13 +112,7 @@ class DashboardScreen extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             _sectionTitle('Recent Tasks'),
-                            Text(
-                              '${tasks.length} total tasks',
-                              style: const TextStyle(
-                                color: muted,
-                                fontSize: 12,
-                              ),
-                            ),
+                            Text('${tasks.length} total tasks', style: const TextStyle(color: muted, fontSize: 12)),
                           ],
                         ),
                         const SizedBox(height: 16),
@@ -185,100 +136,28 @@ class DashboardScreen extends StatelessWidget {
 
         return Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(
-            horizontal: 24,
-            vertical: 25,
-          ),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [
-                Color(0xFF142B4A),
-                Color(0xFF244D79),
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: navy.withValues(alpha: 0.12),
-                blurRadius: 16,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
+          padding: EdgeInsets.all(isNarrow ? 20 : 28),
+          decoration: BoxDecoration(color: const Color(0xFF0E2038), borderRadius: BorderRadius.circular(14)),
           child: Row(
             children: [
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'MANUFACTURING WORKSPACE',
-                      style: TextStyle(
-                        color: Color(0xFFB8C9DF),
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.5,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
                     Text(
-                      'Hello, $userName!',
+                      'Hello, $userName',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -0.4),
                     ),
                     const SizedBox(height: 8),
-                    Text(
-                      isAdmin ? 'Here is your business overview for today.' : 'Here is your personal work overview for today.',
-                      style: const TextStyle(
-                        color: Color(0xFFD2DCE9),
-                        fontSize: 13,
-                        height: 1.5,
-                      ),
-                    ),
+                    Text(isAdmin ? 'Here is your business overview for today.' : 'Here is your personal work overview for today.', style: const TextStyle(color: Colors.white70, fontSize: 14, height: 1.5)),
                     const SizedBox(height: 16),
-                    const Row(
-                      children: [
-                        Icon(
-                          Icons.verified_user_outlined,
-                          color: Color(0xFFB8C9DF),
-                          size: 15,
-                        ),
-                        SizedBox(width: 7),
-                        Text(
-                          'Your workspace is active',
-                          style: TextStyle(
-                            color: Colors.white70,
-                            fontSize: 11,
-                          ),
-                        ),
-                      ],
-                    ),
+                    Container(width: 48, height: 4, color: const Color(0xFFF2B233)),
                   ],
                 ),
               ),
-              if (!isNarrow) ...[
-                const SizedBox(width: 12),
-                Container(
-                  height: 76,
-                  width: 76,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.10),
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: const Icon(
-                    Icons.factory_outlined,
-                    color: Color(0xFFB8C9DF),
-                    size: 43,
-                  ),
-                ),
-              ],
+              if (!isNarrow) const Icon(Icons.factory_outlined, color: Colors.white24, size: 72),
             ],
           ),
         );
@@ -289,39 +168,21 @@ class DashboardScreen extends StatelessWidget {
   Widget _sectionTitle(String title) {
     return Text(
       title,
-      style: const TextStyle(
-        fontSize: 17,
-        fontWeight: FontWeight.w700,
-        color: navy,
-      ),
+      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: navy),
     );
   }
 
   Widget _liveIndicator() {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 6,
-      ),
-      decoration: BoxDecoration(
-        color: const Color(0xFFEAF7F0),
-        borderRadius: BorderRadius.circular(20),
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(color: const Color(0xFFEAF7F0), borderRadius: BorderRadius.circular(20)),
       child: const Row(
         children: [
-          Icon(
-            Icons.circle,
-            size: 7,
-            color: Color(0xFF24966A),
-          ),
+          Icon(Icons.circle, size: 7, color: Color(0xFF24966A)),
           SizedBox(width: 6),
           Text(
             'Live data',
-            style: TextStyle(
-              color: Color(0xFF24966A),
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-            ),
+            style: TextStyle(color: Color(0xFF24966A), fontSize: 11, fontWeight: FontWeight.w600),
           ),
         ],
       ),
@@ -339,10 +200,7 @@ class DashboardScreen extends StatelessWidget {
       ),
       child: const Row(
         children: [
-          Icon(
-            Icons.error_outline,
-            color: Colors.red,
-          ),
+          Icon(Icons.error_outline, color: Colors.red),
           SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -367,36 +225,20 @@ class DashboardScreen extends StatelessWidget {
       ),
       child: const Column(
         children: [
-          Icon(
-            Icons.assignment_outlined,
-            size: 42,
-            color: Color(0xFF9AA8BA),
-          ),
+          Icon(Icons.assignment_outlined, size: 42, color: Color(0xFF9AA8BA)),
           SizedBox(height: 12),
           Text(
             'No tasks assigned yet',
-            style: TextStyle(
-              color: navy,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
+            style: TextStyle(color: navy, fontSize: 14, fontWeight: FontWeight.w600),
           ),
           SizedBox(height: 5),
-          Text(
-            'Your assigned tasks will appear here.',
-            style: TextStyle(
-              color: muted,
-              fontSize: 12,
-            ),
-          ),
+          Text('Your assigned tasks will appear here.', style: TextStyle(color: muted, fontSize: 12)),
         ],
       ),
     );
   }
 
-  Widget _buildRecentTasks(
-    List<QueryDocumentSnapshot<Map<String, dynamic>>> tasks,
-  ) {
+  Widget _buildRecentTasks(List<QueryDocumentSnapshot<Map<String, dynamic>>> tasks) {
     final recentTasks = tasks.toList();
 
     recentTasks.sort((a, b) {
@@ -426,15 +268,10 @@ class DashboardScreen extends StatelessWidget {
             children: [
               if (!isMobile)
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 14,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
                   decoration: const BoxDecoration(
                     color: Color(0xFFF8FAFD),
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(12),
-                    ),
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
                   ),
                   child: const Row(
                     children: [
@@ -442,52 +279,27 @@ class DashboardScreen extends StatelessWidget {
                         flex: 5,
                         child: Text(
                           'TASK DETAILS',
-                          style: TextStyle(
-                            color: muted,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.7,
-                          ),
+                          style: TextStyle(color: muted, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.7),
                         ),
                       ),
                       Expanded(
                         flex: 2,
                         child: Text(
                           'PRIORITY',
-                          style: TextStyle(
-                            color: muted,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.7,
-                          ),
+                          style: TextStyle(color: muted, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.7),
                         ),
                       ),
                       Expanded(
                         flex: 2,
                         child: Text(
                           'STATUS',
-                          style: TextStyle(
-                            color: muted,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.7,
-                          ),
+                          style: TextStyle(color: muted, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.7),
                         ),
                       ),
                     ],
                   ),
                 ),
-              for (int i = 0; i < displayedTasks.length; i++) ...[
-                _RecentTaskTile(
-                  data: displayedTasks[i].data(),
-                  isMobile: isMobile,
-                ),
-                if (i != displayedTasks.length - 1)
-                  const Divider(
-                    height: 1,
-                    color: Color(0xFFEDF0F5),
-                  ),
-              ],
+              for (int i = 0; i < displayedTasks.length; i++) ...[_RecentTaskTile(data: displayedTasks[i].data(), isMobile: isMobile), if (i != displayedTasks.length - 1) const Divider(height: 1, color: Color(0xFFEDF0F5))],
             ],
           ),
         );
@@ -503,74 +315,43 @@ class _SummaryCard extends StatelessWidget {
   final Color color;
   final Color backgroundColor;
 
-  const _SummaryCard({
-    required this.title,
-    required this.value,
-    required this.icon,
-    required this.color,
-    required this.backgroundColor,
-  });
+  const _SummaryCard({required this.title, required this.value, required this.icon, required this.color, required this.backgroundColor});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: const Color(0xFFE8EDF4),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.025),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        border: Border.all(color: const Color(0xFFD8DEE7)),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: backgroundColor,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(
-              icon,
-              color: color,
-              size: 23,
-            ),
-          ),
-          const SizedBox(width: 13),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  value,
-                  style: const TextStyle(
-                    color: DashboardScreen.navy,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
+          Row(
+            children: [
+              Expanded(
+                child: Text(
                   title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: DashboardScreen.muted,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: const TextStyle(color: DashboardScreen.muted, fontSize: 13, fontWeight: FontWeight.w600),
                 ),
-              ],
-            ),
+              ),
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(color: backgroundColor, borderRadius: BorderRadius.circular(9)),
+                child: Icon(icon, color: color, size: 21),
+              ),
+            ],
           ),
+          const SizedBox(height: 10),
+          Text(
+            value,
+            style: const TextStyle(color: DashboardScreen.navy, fontSize: 32, fontWeight: FontWeight.w800, height: 1),
+          ),
+          const SizedBox(height: 14),
+          Container(width: 32, height: 3, color: color),
         ],
       ),
     );
@@ -581,10 +362,7 @@ class _RecentTaskTile extends StatelessWidget {
   final Map<String, dynamic> data;
   final bool isMobile;
 
-  const _RecentTaskTile({
-    required this.data,
-    required this.isMobile,
-  });
+  const _RecentTaskTile({required this.data, required this.isMobile});
 
   @override
   Widget build(BuildContext context) {
@@ -617,8 +395,8 @@ class _RecentTaskTile extends StatelessWidget {
     final priorityColor = priority == 'High'
         ? const Color(0xFFDC2626)
         : priority == 'Low'
-            ? const Color(0xFF24966A)
-            : const Color(0xFF718096);
+        ? const Color(0xFF24966A)
+        : const Color(0xFF718096);
 
     if (isMobile) {
       return Padding(
@@ -631,15 +409,8 @@ class _RecentTaskTile extends StatelessWidget {
                 Container(
                   width: 36,
                   height: 36,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFEDF3FF),
-                    borderRadius: BorderRadius.circular(9),
-                  ),
-                  child: const Icon(
-                    Icons.assignment_outlined,
-                    size: 19,
-                    color: Color(0xFF3975D7),
-                  ),
+                  decoration: BoxDecoration(color: const Color(0xFFEDF3FF), borderRadius: BorderRadius.circular(9)),
+                  child: const Icon(Icons.assignment_outlined, size: 19, color: Color(0xFF3975D7)),
                 ),
                 const SizedBox(width: 11),
                 Expanded(
@@ -647,11 +418,7 @@ class _RecentTaskTile extends StatelessWidget {
                     title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: DashboardScreen.navy,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: const TextStyle(color: DashboardScreen.navy, fontSize: 13, fontWeight: FontWeight.w600),
                   ),
                 ),
               ],
@@ -662,10 +429,7 @@ class _RecentTaskTile extends StatelessWidget {
                 description,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: DashboardScreen.muted,
-                  fontSize: 11,
-                ),
+                style: const TextStyle(color: DashboardScreen.muted, fontSize: 11),
               ),
             ],
             const SizedBox(height: 12),
@@ -674,18 +438,9 @@ class _RecentTaskTile extends StatelessWidget {
               runSpacing: 8,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                _TaskLabel(
-                  label: 'Due: $dueDateText',
-                  color: DashboardScreen.muted,
-                ),
-                _TaskLabel(
-                  label: priority,
-                  color: priorityColor,
-                ),
-                _TaskLabel(
-                  label: status,
-                  color: statusColor,
-                ),
+                _TaskLabel(label: 'Due: $dueDateText', color: DashboardScreen.muted),
+                _TaskLabel(label: priority, color: priorityColor),
+                _TaskLabel(label: status, color: statusColor),
               ],
             ),
           ],
@@ -694,10 +449,7 @@ class _RecentTaskTile extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 18,
-        vertical: 13,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
       child: Row(
         children: [
           Expanded(
@@ -707,15 +459,8 @@ class _RecentTaskTile extends StatelessWidget {
                 Container(
                   width: 34,
                   height: 34,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFEDF3FF),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(
-                    Icons.assignment_outlined,
-                    size: 18,
-                    color: Color(0xFF3975D7),
-                  ),
+                  decoration: BoxDecoration(color: const Color(0xFFEDF3FF), borderRadius: BorderRadius.circular(8)),
+                  child: const Icon(Icons.assignment_outlined, size: 18, color: Color(0xFF3975D7)),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -726,21 +471,14 @@ class _RecentTaskTile extends StatelessWidget {
                         title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: DashboardScreen.navy,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: const TextStyle(color: DashboardScreen.navy, fontSize: 12, fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         description.isEmpty ? 'Due: $dueDateText' : '$description · Due: $dueDateText',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: DashboardScreen.muted,
-                          fontSize: 10,
-                        ),
+                        style: const TextStyle(color: DashboardScreen.muted, fontSize: 10),
                       ),
                     ],
                   ),
@@ -752,21 +490,14 @@ class _RecentTaskTile extends StatelessWidget {
             flex: 2,
             child: Text(
               priority,
-              style: TextStyle(
-                color: priorityColor,
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
-              ),
+              style: TextStyle(color: priorityColor, fontSize: 11, fontWeight: FontWeight.w500),
             ),
           ),
           Expanded(
             flex: 2,
             child: Align(
               alignment: Alignment.centerLeft,
-              child: _TaskLabel(
-                label: status,
-                color: statusColor,
-              ),
+              child: _TaskLabel(label: status, color: statusColor),
             ),
           ),
         ],
@@ -779,29 +510,16 @@ class _TaskLabel extends StatelessWidget {
   final String label;
   final Color color;
 
-  const _TaskLabel({
-    required this.label,
-    required this.color,
-  });
+  const _TaskLabel({required this.label, required this.color});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 9,
-        vertical: 5,
-      ),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(20),
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(20)),
       child: Text(
         label,
-        style: TextStyle(
-          color: color,
-          fontSize: 10,
-          fontWeight: FontWeight.w600,
-        ),
+        style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w600),
       ),
     );
   }
